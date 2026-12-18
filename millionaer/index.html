@@ -255,7 +255,7 @@ body.flash .wall{animation:flash .5s 3}
 @keyframes flyL{from{opacity:0;transform:translateX(-70vw) skewX(-25deg)}}
 @keyframes flyR{from{opacity:0;transform:translateX(70vw) skewX(25deg)}}
 @media(max-width:700px){.row{grid-template-columns:1fr}.row::before{display:none}.qwrap::before{display:none}}
-.stamp{position:absolute;right:-1%;top:-34px;z-index:3;font-weight:900;font-stretch:125%;font-size:clamp(22px,2.4vw,42px);padding:0 14px;border:6px solid currentColor;border-radius:8px;transform:rotate(-12deg) scale(2.4);opacity:0;pointer-events:none;background:rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .15s}
+.stamp{position:absolute;right:-3%;top:-84px;z-index:3;font-weight:900;font-stretch:125%;font-size:clamp(22px,2.4vw,42px);padding:0 14px;border:6px solid currentColor;border-radius:8px;transform:rotate(-12deg) scale(2.4);opacity:0;pointer-events:none;background:rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .15s}
 .stamp.on{opacity:1;transform:rotate(-12deg) scale(1)}
 .stamp.ok{color:var(--ok)}.stamp.no{color:var(--bad)}
 .note{background:var(--glass);border-left:5px solid var(--line);border-radius:10px;padding:12px 16px;font-size:clamp(15px,1.1vw,19px);backdrop-filter:blur(6px);animation:panelIn .5s both}
@@ -311,7 +311,7 @@ body.flash .wall{animation:flash .5s 3}
 
 <style>
 .ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;flex:1;min-height:0;gap:2px}
-.ladder li{flex:1;min-height:0;display:grid;grid-template-columns:2em 1fr;gap:8px;align-items:center;padding:2px 10px;font-size:clamp(11px,1.6vh,15px);line-height:1.15;border-radius:999px;color:#cfe6f2;transition:background .4s,color .4s}
+.ladder li{flex:1;min-height:0;display:grid;grid-template-columns:2em 1fr;gap:8px;align-items:center;padding:2px 14px;font-size:clamp(14px,2.3vh,22px);font-weight:700;font-stretch:110%;line-height:1.15;border-radius:999px;color:#cfe6f2;transition:background .4s,color .4s}
 .ladder li span{font-weight:900;font-stretch:120%;text-align:right;color:var(--hot)}
 .ladder li.safe{color:#fff;font-weight:800}
 .ladder li.safe span{color:#fff}
@@ -569,7 +569,7 @@ const QS=[
 ];
 FAECHER.unshift({id:"komm",name:"Kommunikation",qs:QS});
 const fachSel=new Set(FAECHER.filter(f=>f.id!=="komm").map(f=>f.id));
-const PRIZES=["Eine Büroklammer","Ein Kugelschreiber mit Behördenlogo","Ein Kaffee aus der Teeküche","Ein Keks aus der Dose der Amtsleitung","5 Minuten früher in die Pause","Einen Tag lang den Stempel „Genehmigt“","Eine Woche Fensterplatz nach Wahl","Ein Hausaufgaben-Joker (vorbehaltlich Genehmigung)","Die Klasse singt dir ein Ständchen","Ein Antrag ohne Formular – sofort genehmigt","Der Chefsessel mit Armlehnen für einen Tag","Die Lehrkraft bringt dir einen Kaffee","Das Bundesverdienstkreuz am Bande (Bastelausführung)","Du bestimmst die Musik in der nächsten Pause","Einen Tag Amtsleitung – inklusive Pausenzeiten"];
+const PRIZES=["50 €","100 €","200 €","300 €","500 €","1.000 €","2.000 €","4.000 €","8.000 €","16.000 €","32.000 €","64.000 €","125.000 €","500.000 €","1 Million €"];
 const PODPRIZE=["Einen Tag Amtsleitung – inklusive Festlegung der Pausenzeiten","Der Chefsessel mit Armlehnen für einen Tag","Ein Keks aus der Dose der Amtsleitung"];
 const SAFE=[4,9],L=["A","B","C","D"];
 const TEAMNAMES=["Team Ich-Botschaft","Team Eisberg","Team Vier Ohren","Team Appell","Team Harvard","Team Glasl"];
