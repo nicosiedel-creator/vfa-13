@@ -76,6 +76,8 @@ body.flash .wall{animation:flash .5s 3}
 @keyframes cheer{50%{transform:translateY(-22px) rotate(-2deg)}}
 #mod #head{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s}
 #mod.sad #head{transform:rotate(-9deg) translateY(4px)}
+#mod.think #head{transform:rotate(7deg)}
+#mod.think #arm{transform:rotate(-12deg)}
 #mod .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 #mod #mouth{transform-box:fill-box;transform-origin:center}
@@ -603,17 +605,134 @@ const SFX={
 function droneOn(intense){droneOff();const a=ac();if(!a||!sound)return;const b=intense?73.4:55,o1=a.createOscillator(),o2=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o1.frequency.value=b;o2.type="triangle";o2.frequency.value=b*1.5;l.frequency.value=intense?5:.7;lg.gain.value=intense?.04:.025;g.gain.value=0;g.gain.setTargetAtTime(intense?.07:.045,a.currentTime,.3);l.connect(lg).connect(g.gain);o1.connect(g);o2.connect(g);g.connect(a.destination);[o1,o2,l].forEach(x=>x.start());drone={stop(){const t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.12);[o1,o2,l].forEach(x=>{try{x.stop(t+.8)}catch(e){}})}}}
 function droneOff(){if(drone){drone.stop();drone=null}}
 
+/* ---------- Konrad Klartext: Moderator mit Persönlichkeit ---------- */
+const MOD=(function(){
+  const last={};
+  // Zufällig, aber nie zweimal hintereinander dasselbe
+  function one(key,arr){if(arr.length===1)return arr[0];let x;do{x=arr[Math.random()*arr.length|0]}while(x===last[key]);last[key]=x;return x}
+  const du=()=>multi(); // Klasse/Teams: „ihr“, Einzelspiel: „Sie“
+  const firstName=n=>String(n||"").split(/\s+/)[0];
+  const FACH={
+    "Kommunikation":["Wir reden übers Reden – Kommunikation!","Kommunikation. Da sind Sie doch Profi, oder?"],
+    "BGB & Kaufrecht":["Jetzt wird’s zivilrechtlich – BGB!","Kaufrecht. Kennen wir alle vom Online-Shopping."],
+    "Verwaltungsrecht":["Verwaltungsrecht – unser täglich Brot.","Ein bisschen VwVfG gefällig?"],
+    "Staatsrecht":["Ab ins Grundgesetz!","Staatsrecht – ganz großes Kino."],
+    "Beamtenrecht":["Beamtenrecht. Da hört die Personalstelle mit.","Jetzt geht’s ums Beamtentum."],
+    "Haushalt & Vergabe":["Es geht ums Geld – Haushaltsrecht!","Die LHO ruft."],
+    "Sozialhilferecht":["Sozialhilferecht – da geht’s um Menschen.","Wir schlagen das SGB XII auf."],
+    "Polizei- & Ordnungsrecht":["Ordnungsamt, bitte übernehmen Sie – POR!","Gefahrenabwehr! Wer ist hier der Störer?"],
+    "Rechnungswesen":["Soll an Haben – Rechnungswesen!","Jetzt wird gebucht."],
+    "Wirtschaft & Unternehmen":["Ein bisschen Wirtschaft zwischendurch.","Angebot, Nachfrage – Sie kennen das."],
+    "Verwaltungstechnik & Büro":["Zurück an den Schreibtisch – Verwaltungstechnik.","Vermerk, Verfügung, Wiedervorlage – Sie wissen schon."]
+  };
+  function intro(q){
+    const i=st.i,N=multi()?st.N:15,parts=[];
+    const fachNeu=q.f!==st.lastF;st.lastF=q.f;
+    if(i===0)parts.push(one("i0",du()?["Die erste Frage – zum Warmwerden.","Wir fangen ganz entspannt an.","Erste Frage. Atmet noch mal durch."]:["Die erste Frage – zum Warmwerden.","Ganz ruhig, wir fangen leicht an.","Erste Frage. Einmal tief durchatmen."]));
+    else if(i===N-1)parts.push(one("il",["Und jetzt: die letzte Frage!","Das ist sie – die letzte Frage des Abends.","Finale! Die allerletzte Frage."]));
+    else if(q.d>=11)parts.push(one("ih",["Jetzt wird’s richtig knifflig.","Ab hier trennt sich die Spreu vom Weizen.","Achtung, jetzt kommt eine Schwere."]));
+    else if(q.d>=6&&Math.random()<.5)parts.push(one("im",["Es wird langsam anspruchsvoller.","So, jetzt ziehen wir etwas an."]));
+    if(fachNeu&&FACH[q.f]&&(i===0||Math.random()<.8))parts.push(one("f"+q.f,FACH[q.f]));
+    if(!multi()){
+      if(SAFE.includes(i))parts.push(one("safe",["Bei dieser Frage wartet eine Sicherheitsstufe!","Wenn das klappt, ist die nächste Sicherheitsstufe erreicht."]));
+      else if(Math.random()<.5)parts.push(`Es geht um: ${PRIZES[i]}.`);
+    }else if(i>0&&i<N-1&&Math.random()<.35)parts.push(`${pts(q)} Punkte sind drin.`);
+    if(!parts.length)parts.push(one("ix",[`Frage ${i+1}.`,"Weiter geht’s.","Nächste Frage, bitte!","Und schon geht’s weiter."]));
+    return parts.join(" ");
+  }
+  function confirmLine(k){
+    const a=cur().a[k];
+    return one("c",[`${L[k]} – „${a}“. Ist das Ihre endgültige Antwort?`,"Sind Sie sicher? Endgültig?",`Hmm, ${L[k]} also … Wollen wir das einloggen?`,"Endgültige Antwort? Sie können noch zurück.","Mutig. Einloggen?"]);
+  }
+  function lockLine(){
+    const d=cur().d;
+    if(d>=11)return one("lh",["Das ist jetzt ein ganz wichtiger Moment …","Ich verrate nichts. Aber mein Herz klopft.","Puh. Schauen wir mal …"]);
+    return one("l",["Eingeloggt. Dann schauen wir mal …","Spannend … ganz spannend.","Die Regie hält den Atem an …","Ich sag’s Ihnen gleich. Oder auch nicht.","Mal sehen, ob das Bauchgefühl stimmt …"]);
+  }
+  function right(){
+    st.streak=(st.streak||0)+1;const i=st.i,parts=[];
+    if(i>=10)parts.push(one("rbig",["Wahnsinn! Richtig!","Ja! Ja! Ja! Das ist richtig!","Ich hab Gänsehaut – richtig!"]));
+    else parts.push(one("r",["Richtig! Sehr gut.","Genau so ist es!","Absolut korrekt – Applaus!","Ja, wunderbar!","Volltreffer!","Richtig – und das ganz souverän."]));
+    if(st.streak===5)parts.push("Fünf richtige am Stück – Sie sind im Flow!");
+    else if(st.streak===10)parts.push("Zehn in Folge! Ich bin sprachlos.");
+    if(SAFE.includes(i))parts.push(one("rs",["Und das ist eine Sicherheitsstufe – die nimmt Ihnen keiner mehr!","Sicherheitsstufe erreicht. Durchatmen!"]));
+    else if(Math.random()<.6)parts.push(`Sie haben jetzt: ${PRIZES[i]}.`);
+    return parts.join(" ");
+  }
+  function wrong(){
+    st.streak=0;const q=cur();
+    const a=one("w",["Oh nein … das tut mir wirklich leid.","Autsch. Das war leider nicht richtig.","Ach, so knapp – aber leider falsch.","Schade! Ich hätte es Ihnen so gegönnt."]);
+    return `${a} Richtig wäre „${q.a[q.c]}“ gewesen.`;
+  }
+  function revealMultiLine(n,tot,p){
+    const q=cur(),ph=st.phone,parts=[];
+    const wrongPicks=st.teams.filter(t=>t.pick!=null&&t.pick!==q.c);
+    const pct=tot?n/tot:0;
+    if(n===tot&&tot>0)parts.push(one("ma",ph?["Alle richtig! Ihr seid unglaublich.","Hundert Prozent! Da kann ich einpacken.","Alle! Wirklich alle! Wunderbar."]:["Alle Teams richtig – großartig!","Volle Punktzahl für alle!"]));
+    else if(n===0)parts.push(one("m0",ph?["Uff. Niemand lag richtig.","Autsch – keine einzige richtige Antwort.","Oh. Da war wohl eine Falle drin."]:["Autsch – kein Team lag richtig!","Kein Team? Na sowas."]));
+    else if(pct>=.75)parts.push(one("mh",[`Fast alle! ${n} von ${tot} lagen richtig.`,`Starke Runde – ${n} von ${tot}.`,`${n} von ${tot}! Da sitzt das Wissen.`,`Sehr gut – nur ganz wenige daneben.`]));
+    else if(pct>=.4)parts.push(one("mm",[`Geteiltes Feld: ${n} von ${tot} lagen richtig.`,`${n} von ${tot} – gar nicht so einfach, was?`,`Ungefähr die Hälfte – ${n} von ${tot}. Spannend!`,`${n} von ${tot}. Da war die Klasse sich nicht einig.`]));
+    else parts.push(one("ml",[`Nur ${n} von ${tot} lagen richtig. Die war fies.`,`Hm. ${n} von ${tot}. Da lohnt sich ein zweiter Blick.`,`Oha – nur ${n} von ${tot}. Das schauen wir uns gleich nochmal an.`,`${n} von ${tot}. Ehrlich gesagt: Die hätte ich auch fast falsch gehabt.`,`Puh, ${n} von ${tot}. Lest euch die Erklärung ruhig genau durch.`]));
+    // Beliebteste falsche Antwort ansprechen
+    if(ph&&tot>=4&&wrongPicks.length){const cnt=[0,1,2,3].map(k=>wrongPicks.filter(t=>t.pick===k).length),k=cnt.indexOf(Math.max(...cnt));
+      if(cnt[k]>=Math.max(2,tot*.25))parts.push(one("mw",[`Viele haben ${L[k]} getippt – klingt plausibel, ist es aber nicht.`,`${L[k]} war die große Falle in dieser Runde.`]))}
+    if(n>0&&n<tot&&!ph)parts.push(`Je ${p} Punkte.`);
+    return parts.join(" ");
+  }
+  function board(s,prevLeader){
+    const a=s[0],b=s[1];
+    if(b&&a.score===b.score)return one("bt",[`Gleichstand an der Spitze! ${a.name} und ${b.name} – ${a.score} Punkte.`,`Kopf an Kopf: ${a.name} und ${b.name}!`]);
+    if(prevLeader&&prevLeader!==(a.id||a.name))return one("bn",[`Neue Spitze! ${a.name} übernimmt die Führung.`,`Wechsel an der Spitze – jetzt führt ${a.name}!`]);
+    if(b&&a.score-b.score<=150)return one("bc",[`${a.name} führt – aber ${b.name} ist ganz dicht dran!`,`Knapp! ${a.name} vor ${b.name}.`]);
+    return one("bl",[`${a.name} führt mit ${a.score} Punkten.`,`${a.name} bleibt vorne. Kann das noch jemand einholen?`,`An der Spitze: ${a.name}. Respekt!`]);
+  }
+  // Leerlauf im Einzelspiel: freundlich nachhaken
+  let idleT=[];
+  function idle(){clearIdle();if(multi())return;
+    idleT.push(setTimeout(()=>{if(st.phase==="ask"&&st.sel==null)say(one("id1",["Kein Stress. Bei mir läuft keine Uhr.","Lassen Sie sich ruhig Zeit.","Denken ist erlaubt – sogar erwünscht."]))},18000));
+    idleT.push(setTimeout(()=>{if(st.phase==="ask"&&st.sel==null){const j=["50","tip","poll"].filter(k=>!st.used[k]);say(j.length?one("id2",["Sie haben übrigens noch Joker …","Vielleicht hilft ein Joker?"]):one("id3",["Was sagt das Bauchgefühl?","Manchmal ist die erste Idee die beste."]))}},40000));
+  }
+  function clearIdle(){idleT.forEach(clearTimeout);idleT=[]}
+  // Fortschritt beim Einloggen (Teams/Handy)
+  function progress(){
+    if(st.phase!=="ask")return;const n=st.teams.length,lk=st.teams.filter(t=>t.pick!=null).length,rest=n-lk;
+    if(n>=4&&rest>0&&rest<=2&&!st.saidRest){st.saidRest=true;say(rest===1?one("p1",["Es fehlt nur noch eine Antwort …","Eine Person fehlt noch – wir warten!"]):"Nur noch zwei fehlen …")}
+  }
+  function time(left){
+    if(left===10&&!st.saidTen){st.saidTen=true;say(one("t10",["Noch zehn Sekunden!","Zehn Sekunden – jetzt aber!"]))}
+  }
+  function joker(kind){
+    if(kind==="50")return one("j5",["Der Computer streicht zwei falsche Antworten. Bitte sehr!","Weg damit! Zwei falsche sind raus.","Fünfzig-fünfzig. Jetzt ist es nur noch eine Münze … oder Wissen."]);
+    if(kind==="poll")return one("jp",["Die Klasse hat abgestimmt – schauen wir uns das an!","Was sagt der Saal?"]);
+    return "";
+  }
+  function tip(h){return one("tp",["Unter uns: ","Ich darf eigentlich nichts sagen, aber … ","Kleiner Tipp: "])+h}
+  return {intro,confirmLine,lockLine,right,wrong,revealMultiLine,board,idle,clearIdle,progress,time,joker,tip,one,firstName};
+})();
+
 /* ---------- Moderator ---------- */
 let typeT=null,talkT=null;
+let VOICE=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));const sc=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?10:0)+(/conrad|killian|florian|markus|yannick|stefan|viktor/i.test(v.name)?3:0)+(/google/i.test(v.name)?4:0)+(v.localService?0:1);VOICE=vs.sort((a,b)=>sc(b)-sc(a))[0]||null}catch(e){}}
+if("speechSynthesis" in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+const PROS={cheer:{rate:1.07,pitch:1.12},sad:{rate:.9,pitch:.9},think:{rate:.9,pitch:.97},none:{rate:1,pitch:1.02}};
+function speak(text,mood,onend){
+  speechSynthesis.cancel();const pr=PROS[mood]||PROS.none;
+  const chunks=text.replace(/[„“]/g,"").split(/(?<=[.!?…])\s+/).filter(Boolean);
+  chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c.replace(/…/g,"...").replace(/ – /g,", "));u.lang="de-DE";if(VOICE)u.voice=VOICE;
+    u.rate=pr.rate*(.97+Math.random()*.06);u.pitch=pr.pitch*(/\?$/.test(c)?1.06:1)*(.98+Math.random()*.04);if(i===chunks.length-1)u.onend=onend;speechSynthesis.speak(u)});
+}
 function say(text,mood){
   const p=$("say"),m=$("mod");clearInterval(typeT);clearTimeout(talkT);p.textContent="";let i=0;
+  const spoken=voice&&"speechSynthesis" in window;
   m.classList.add("talk");
-  if(reduce){p.textContent=text}else typeT=setInterval(()=>{p.textContent=text.slice(0,i+=2);if(i>=text.length)clearInterval(typeT)},24);
-  let dur=text.length*12+300;
-  if(voice&&"speechSynthesis" in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="de-DE";u.rate=1.04;const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;u.onend=()=>m.classList.remove("talk");speechSynthesis.speak(u);dur=text.length*75+600}catch(e){}}
+  const step=spoken?1:2,ms=spoken?52:24;
+  if(reduce){p.textContent=text}else typeT=setInterval(()=>{p.textContent=text.slice(0,i+=step);if(i>=text.length)clearInterval(typeT)},ms);
+  let dur=text.length*(spoken?62:12)+400;
+  if(spoken){try{speak(text,mood,()=>m.classList.remove("talk"))}catch(e){}}
   talkT=setTimeout(()=>m.classList.remove("talk"),dur);
-  m.classList.remove("cheer","sad");
-  if(mood){void m.getBBox();m.classList.add(mood);later(()=>m.classList.remove(mood),mood==="cheer"?1900:3500)}
+  m.classList.remove("cheer","sad","think");
+  if(mood){void m.getBBox();m.classList.add(mood);later(()=>m.classList.remove(mood),mood==="cheer"?1900:mood==="think"?2600:3500)}
 }
 function setBeam(c){document.body.style.setProperty("--beam",c)}
 
@@ -623,7 +742,7 @@ function panel(id){
   const play=id==="p-play";$("side").hidden=!play;$("game").classList.toggle("noside",!play);
   $("confirm").hidden=true;window.scrollTo(0,0);
 }
-function toTitle(){clearAll();closeOv();setBeam("#3fd4ff");panel("p-title");say("Guten Abend und herzlich willkommen bei „Wer wird Verwaltungsmillionär?“, der Quiz-Show der US-VFA 13! Ich bin Konrad Klartext. Wählen Sie einen Spielmodus!")}
+function toTitle(){clearAll();closeOv();setBeam("#3fd4ff");panel("p-title");const h=new Date().getHours();say(`${h<11?"Guten Morgen":h<17?"Hallo":"Guten Abend"} und herzlich willkommen bei „Wer wird Verwaltungsmillionär?“! Ich bin Konrad Klartext – schön, dass ihr da seid. Wie wollen wir heute spielen?`)}
 
 /* ---------- Setup ---------- */
 let setupMode="single",tcount=3;
@@ -664,7 +783,7 @@ function startGame(){
   }
   panel("p-play");
   $("side-h").textContent=multi()?"Teams":"Gewinnleiter";
-  say(multi()?`Herzlich willkommen, ${st.phone?`alle ${st.teams.length} Kandidatinnen und Kandidaten`:st.teams.map(t=>t.name).join(", ")}! ${st.N} Fragen, ein Sieger. Los geht’s!`:`Herzlich willkommen, ${st.name}! 15 Fragen trennen Sie vom Titel „Verwaltungsmillionär“. Los geht’s!`,"cheer");
+  st.streak=0;st.lastF=null;st.leader=null;say(multi()?(st.phone?MOD.one("wp",[`Wow, ${st.teams.length} Leute sind dabei! ${st.N} Fragen – und am Ende gibt es nur eine Siegerin oder einen Sieger. Viel Glück euch allen!`,`${st.teams.length} Kandidatinnen und Kandidaten – so voll war das Studio selten! ${st.N} Fragen. Los geht’s!`]):`Herzlich willkommen, ${st.teams.map(t=>t.name).join(", ")}! ${st.N} Fragen, ein Sieger. Ich drück allen die Daumen!`):MOD.one("ws",[`Herzlich willkommen, ${st.name}! Schön, dass Sie da sind. Nervös? Ganz normal. 15 Fragen trennen Sie vom Titel „Verwaltungsmillionär“.`,`${st.name}, willkommen im Studio! Machen Sie es sich bequem – wir spielen um den Titel „Verwaltungsmillionär“.`]),"cheer");
   SFX.fanfare();
   later(startQuestion,2600);
 }
@@ -679,23 +798,23 @@ function startQuestion(){
   ansBtns().forEach(b=>b.addEventListener("animationend",()=>b.classList.remove("flyL","flyR"),{once:true}));
   $("note").hidden=true;$("stamp").className="stamp";$("confirm").hidden=true;
   SFX.fly();[0,1,2,3].forEach(k=>later(()=>tone(440+k*110,.12,{type:"triangle",vol:.07}),550+k*200));
-  say(multi()?`Frage ${st.i+1} für ${pts(q)} Punkte!`:pick([`Frage ${st.i+1}. Es geht um: ${PRIZES[st.i]}.`,`Weiter geht’s mit Frage ${st.i+1} – für ${PRIZES[st.i]}.`]));
+  st.saidRest=false;st.saidTen=false;say(MOD.intro(q));
   side();controls();
-  later(()=>{st.phase="ask";ansBtns().forEach(b=>{b.disabled=false;b.classList.remove("flyL","flyR")});droneOn(false);controls();side();if(multi())startTimer()},1700);
+  later(()=>{st.phase="ask";ansBtns().forEach(b=>{b.disabled=false;b.classList.remove("flyL","flyR")});droneOn(false);controls();side();if(multi())startTimer();else MOD.idle()},1700);
 }
 
 function choose(k){
   if(st.phase!=="ask"||multi())return;
   const b=ansBtns()[k];if(!b||b.classList.contains("gone"))return;
   st.sel=k;ansBtns().forEach(x=>x.classList.toggle("sel",x===b));SFX.sel();
-  say(pick(["Ist das Ihre endgültige Antwort?","Sind Sie sicher? Endgültige Antwort?","Wollen wir die einloggen?"]));
+  MOD.clearIdle();say(MOD.confirmLine(k));
   $("confirm").hidden=false;
 }
 
 function lockIn(){
   if(st.phase!=="ask"||st.sel==null)return;
   st.phase="lock";$("confirm").hidden=true;ansBtns().forEach(b=>b.disabled=true);
-  setBeam("#ff7a2e");droneOn(true);SFX.lock();say(pick(LOCK));controls();
+  setBeam("#ff7a2e");droneOn(true);SFX.lock();say(MOD.lockLine(),"think");controls();
   later(revealSingle,2600);
 }
 
@@ -709,11 +828,11 @@ function revealSingle(){
   stamp(ok);setBeam(ok?"#2bd46a":"#ff2d55");flash();ok?SFX.right():SFX.wrong();showNote(q,ok);
   if(ok){
     st.won=st.i;
-    if(st.i===14){st.phase="done";say("Unglaublich! Sie haben alle 15 Fragen richtig! Sie sind Verwaltungsmillionär!","cheer");later(()=>endSingle("million"),3200)}
-    else{st.phase="next";say(pick(RIGHT)+(SAFE.includes(st.i)?" Und das ist eine Sicherheitsstufe – die nimmt Ihnen keiner mehr!":` Sie haben jetzt: ${PRIZES[st.i]}.`),"cheer")}
+    if(st.i===14){st.phase="done";say(`Unglaublich! ${MOD.firstName(st.name)}, Sie haben alle 15 Fragen richtig! Sie sind Verwaltungsmillionär!`,"cheer");later(()=>endSingle("million"),3200)}
+    else{st.phase="next";say(MOD.right(),"cheer")}
   }else{
     const s=SAFE.filter(x=>x<st.i);st.won=s.length?s[s.length-1]:-1;st.over=true;st.phase="next";
-    say(pick(WRONG)+(st.won>=0?` Aber die Sicherheitsstufe hält: ${PRIZES[st.won]}.`:" Leider fallen Sie ganz zurück."),"sad");
+    say(MOD.wrong()+(st.won>=0?` Aber die Sicherheitsstufe hält – ${PRIZES[st.won]} bleibt Ihnen.`:" Und leider fallen Sie ganz zurück."),"sad");
   }
   side();controls();
 }
@@ -724,14 +843,14 @@ function joker(kind){
   if(kind==="50"){
     const b=ansBtns(),out=shuffle([0,1,2,3].filter(k=>k!==q.c)).slice(0,2);
     out.forEach(k=>{b[k].classList.add("gone");b[k].classList.remove("sel");if(st.sel===k){st.sel=null;$("confirm").hidden=true}});
-    say("Der Computer streicht zwei falsche Antworten. Bitte sehr!");
-  }else if(kind==="tip"){say("Mein Tipp unter uns: "+q.h)}
+    say(MOD.joker("50"));
+  }else if(kind==="tip"){say(MOD.tip(q.h),"think")}
   else{
     const b=ansBtns(),raw=[0,1,2,3].map(k=>b[k].classList.contains("gone")?0:k===q.c?70-q.d*2.6+Math.random()*16:Math.random()*28),sum=raw.reduce((a,c)=>a+c,0)||1;
     let pc=raw.map(v=>Math.round(v/sum*100));pc[q.c]+=100-pc.reduce((a,c)=>a+c,0);
     openOv(`<h2>Die Klasse hat abgestimmt</h2><p style="color:var(--mute);margin:0">Simulierte Umfrage – gern auch echt per Handzeichen abstimmen lassen.</p><div class="poll">${pc.map((p,k)=>`<div class="pb"><span>${p} %</span><i data-h="${p}"></i><b>${L[k]}</b></div>`).join("")}</div><div class="btnrow"><button class="cta" type="button" data-act="closeov">Danke, Klasse!</button></div>`);
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".pb i").forEach(i=>i.style.height=Math.max(+i.dataset.h,1)*0.85+"%")));
-    say("Die Klasse hat abgestimmt – schauen wir uns das an!");
+    say(MOD.joker("poll"));
   }
   controls();
 }
@@ -739,16 +858,16 @@ function joker(kind){
 /* Mehrspieler */
 function startTimer(){
   clearInterval(st.tId);if(!st.timer)return;st.tLeft=st.timer;updTimer();
-  st.tId=setInterval(()=>{st.tLeft--;updTimer();if(st.tLeft<=5&&st.tLeft>0)SFX.tick();if(st.tLeft<=0){clearInterval(st.tId);lockMulti("Die Zeit ist um!")}},1000);
+  st.tId=setInterval(()=>{st.tLeft--;updTimer();if(st.timer>=20)MOD.time(st.tLeft);if(st.tLeft<=5&&st.tLeft>0)SFX.tick();if(st.tLeft<=0){clearInterval(st.tId);lockMulti("Die Zeit ist um!")}},1000);
 }
 function updTimer(){const r=$("tring"),n=$("tnum");if(!r)return;const f=st.tLeft/st.timer;r.style.strokeDashoffset=String(125.6*(1-f));n.textContent=st.tLeft;$("timer").classList.toggle("low",st.tLeft<=5)}
 function teamPick(ti,k){
-  if(st.phase!=="ask")return;const t=st.teams[ti];t.pick=t.pick===k?null:k;SFX.sel();side();
+  if(st.phase!=="ask")return;const t=st.teams[ti];t.pick=t.pick===k?null:k;SFX.sel();side();MOD.progress();
   if(st.teams.every(t=>t.pick!=null))later(()=>{if(st.phase==="ask"&&st.teams.every(t=>t.pick!=null))lockMulti("Alle Teams haben eingeloggt!")},700);
 }
 function lockMulti(msg){
   if(st.phase!=="ask")return;st.phase="lock";clearInterval(st.tId);
-  ansBtns().forEach(b=>b.disabled=true);setBeam("#ff7a2e");droneOn(true);SFX.lock();say((msg||"Antworten eingeloggt!")+" "+pick(LOCK));side();controls();
+  ansBtns().forEach(b=>b.disabled=true);setBeam("#ff7a2e");droneOn(true);SFX.lock();say((msg||"Antworten eingeloggt!")+" "+MOD.lockLine(),"think");side();controls();
   later(revealMulti,2600);
 }
 function revealMulti(){
@@ -758,14 +877,14 @@ function revealMulti(){
   let n=0;st.teams.forEach(t=>{t.res=t.pick===q.c;if(t.res){t.score+=p;n++}});q.ok=n;q.tot=st.teams.length;
   stamp(n>0);setBeam(n?"#2bd46a":"#ff2d55");flash();n?SFX.right():SFX.wrong();showNote(q,null);
   st.phase="next";
-  say(n===st.teams.length?(st.phone?"Alle lagen richtig – großartig!":"Alle Teams lagen richtig – großartig!"):n?`${n} von ${st.teams.length} ${st.phone?"lagen":"Teams lagen"} richtig! Je ${p} Punkte.`:(st.phone?"Autsch – niemand lag richtig!":"Autsch – kein Team lag richtig!"),n?"cheer":"sad");
+  say(MOD.revealMultiLine(n,st.teams.length,p),n?"cheer":"sad");
   side();controls();
 }
 function scoreboard(){
   const s=[...st.teams].sort((a,b)=>b.score-a.score),max=Math.max(1,...s.map(t=>t.score));
   openOv(`<h2>Zwischenstand nach Frage ${st.i+1}</h2><div class="sb">${(st.phone?s.slice(0,10):s).map((t,i)=>`<div class="sbr"><span class="n">${i+1}</span><span class="nm">${esc(t.name)}</span><span class="br"><i data-w="${Math.max(3,t.score/max*100)}"></i></span><span class="p">${t.score}</span></div>`).join("")}</div><div class="btnrow"><button class="cta" type="button" data-act="nextq">Nächste Frage</button></div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".sbr i").forEach(i=>i.style.width=i.dataset.w+"%")));
-  say(`${s[0].name} führt mit ${s[0].score} Punkten!`);
+  say(MOD.board(s,st.leader));st.leader=s[0].id||s[0].name;
 }
 
 function next(){
@@ -789,7 +908,7 @@ function endSingle(kind){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$("endbox").querySelector(".stamp").classList.add("on")));
   st.result=`${st.name}: ${title} – ${prize||"kein Gewinn"} (${sub})`;
   if(prize){setBeam("#2bd46a");SFX.fanfare();if(st.won>=4)confetti()}else setBeam("#ff2d55");
-  say(kind==="million"?"Was für eine Show! Wir haben eine Verwaltungsmillionärin oder einen Verwaltungsmillionär!":prize?`Herzlichen Glückwunsch, ${st.name}! Sie gewinnen: ${prize}.`:"Leider kein Gewinn heute – aber gelernt haben wir alle was!",prize?"cheer":"sad");
+  say(kind==="million"?"Was für eine Show! Wir haben eine Verwaltungsmillionärin oder einen Verwaltungsmillionär!":prize?`${MOD.firstName(st.name)}, herzlichen Glückwunsch! Sie gehen nach Hause mit: ${prize}. Es war mir eine Freude.`:`Ach, ${MOD.firstName(st.name)} … heute leider kein Gewinn. Aber Sie haben sich tapfer geschlagen – und gelernt haben wir alle was.`,prize?"cheer":"sad");
 }
 function endMulti(){
   clearAll();closeOv();panel("p-end");
@@ -798,7 +917,7 @@ function endMulti(){
   st.result="Ergebnis Verwaltungsmillionär: "+s.map((t,i)=>`${i+1}. ${t.name} (${t.score})`).join(", ");
   setBeam("#ffcf4a");SFX.fanfare();confetti();
   const tie=s.length>1&&s[0].score===s[1].score;
-  say(tie?`Gleichstand an der Spitze! ${s[0].name} und ${s[1].name} teilen sich den Sieg – und die Amtsleitung!`:`Und der Sieg geht an … ${s[0].name}! Ihr Preis: ${PODPRIZE[0]}.`,"cheer");
+  say(tie?`Gleichstand an der Spitze! ${s[0].name} und ${s[1].name} teilen sich den Sieg – und die Amtsleitung!`:`Und der Sieg geht an … ${s[0].name}! Herzlichen Glückwunsch! Ihr Preis: ${PODPRIZE[0]}. Danke an alle – ihr wart großartig!`,"cheer");
 }
 
 function auswert(){
@@ -859,7 +978,7 @@ document.querySelector(".step").addEventListener("click",e=>{const b=e.target.cl
 for(const id of ["c-qn","c-tm"])$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("answers").addEventListener("click",e=>{const b=e.target.closest(".ans");if(b)choose(+b.dataset.k)});
 $("b-yes").addEventListener("click",lockIn);
-$("b-no").addEventListener("click",()=>{st.sel=null;$("confirm").hidden=true;ansBtns().forEach(x=>x.classList.remove("sel"));say("Kein Problem – lassen Sie sich Zeit.")});
+$("b-no").addEventListener("click",()=>{st.sel=null;$("confirm").hidden=true;ansBtns().forEach(x=>x.classList.remove("sel"));say(MOD.one("no",["Kein Problem – lassen Sie sich Zeit.","Gut, dass Sie nochmal überlegen.","Alles klar, zurück auf Anfang."]));MOD.idle()});
 $("board").addEventListener("click",e=>{const b=e.target.closest(".pk");if(b)teamPick(+b.dataset.t,+b.dataset.k)});
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
@@ -877,7 +996,7 @@ $("b-copy").addEventListener("click",async()=>{const b=$("b-copy");try{await nav
 $("h-sound").addEventListener("click",e=>{sound=!sound;e.currentTarget.setAttribute("aria-pressed",sound);e.currentTarget.textContent=sound?"Ton an":"Ton aus";if(!sound)droneOff();else ac()});
 const hv=$("h-voice");
 if(!("speechSynthesis" in window))hv.hidden=true;
-hv.addEventListener("click",()=>{voice=!voice;hv.setAttribute("aria-pressed",voice);hv.textContent=voice?"Stimme an":"Stimme aus";if(voice)say("Hallo! Ab jetzt spreche ich laut.");else try{speechSynthesis.cancel()}catch(e){}});
+hv.addEventListener("click",()=>{voice=!voice;hv.setAttribute("aria-pressed",voice);hv.textContent=voice?"Stimme an":"Stimme aus";if(voice){pickVoice();say("Hallo! Ab jetzt hören Sie mich auch.")}else try{speechSynthesis.cancel()}catch(e){}});
 $("h-full").addEventListener("click",async e=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(err){e.currentTarget.textContent="Vollbild nicht verfügbar"}});
 $("h-menu").addEventListener("click",()=>{if(!$("p-play").hidden&&st.phase!=="done")openOv(`<h2>Show beenden?</h2><p>Der aktuelle Spielstand geht verloren.</p><div class="btnrow"><button class="ghost" type="button" data-act="closeov">Weiterspielen</button><button class="cta" type="button" data-act="menu-yes">Zum Start</button></div>`);else toTitle()});
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov"&&!$("ovc").querySelector("[data-act=nextq]"))closeOv()});
@@ -1063,7 +1182,7 @@ const PHN=(function(){
     }
     if(m.t==='pick'&&phoneGame()&&st.phase==="ask"&&m.qi===st.i&&m.k>=0&&m.k<4){
       const t=st.teams.find(x=>x.id===m.id);if(!t||t.pick!=null)return;
-      t.pick=m.k;SFX.sel();side();
+      t.pick=m.k;SFX.sel();side();MOD.progress();
       if(st.teams.every(x=>x.pick!=null))later(()=>{if(st.phase==="ask"&&st.teams.every(x=>x.pick!=null))lockMulti("Alle haben eingeloggt!")},700);
     }
   }
