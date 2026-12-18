@@ -80,6 +80,7 @@ body.fast.ends #game::after{animation:none}body.fast .tchip,body.fast .card,body
       <span class="lab">Spieldauer</span><div class="seg" id="segDur"></div>
       <span class="lab">Zeit pro Zug</span><div class="seg" id="segTime"></div>
       <span class="lab">Grafik</span><div class="seg" id="segGfx"></div><span id="gfxNote" class="lab" style="font-weight:400"></span>
+      <span class="lab" id="voteLab" hidden>Abstimmung</span><div class="seg" id="segVote" hidden><button data-v="0">An der Tafel</button><button data-v="1" class="on">Mit Handys</button></div>
     </div>
     <div id="teamGrid"></div>
     <p class="rules">Ziel: Sammelt alle 5 Siegel-Fragmente – eins aus jedem Bereich, zu holen auf den goldenen Feldern ab 30 Punkten – und löst dann den Abschlussfall im Wappensaal. Schafft das niemand in der Spielzeit, gewinnt die höchste Wertung (Punkte + 25 je Fragment). Nach jeder Runde tagt die Ratssitzung mit allen Teams. Wer patzt, riskiert einen Einspruch der anderen Teams.</p>
@@ -6720,7 +6721,7 @@ const Net={
 /* ================= GEHEIME HANDY-ABSTIMMUNG (Tafel) ================= */
 const PV=(function(){
   const ONLINE=/^https?:$/.test(location.protocol);
-  let HYB=false, ROOM=null, lastAll=null, last=[null,null,null,null], tmr=null;
+  let HYB=false, USE=true, ROOM=null, lastAll=null, last=[null,null,null,null], tmr=null;
   const seen=[{},{},{},{}], ready=[false,false,false,false];
   const LC=['#c81f35','#1f6fb8','#d9a400','#1e8a52'];
   const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6772,7 +6773,7 @@ const PV=(function(){
   }
   function stat(){
     const el=document.getElementById('pvStat');if(!el)return;
-    if(!HYB||!V.kind){el.innerHTML='';return}
+    if(!(HYB&&USE)||!V.kind){el.innerHTML='';return}
     el.innerHTML=V.elig.map(i=>`<span style="--tc:${S.teams[i].color}">${esc2(S.teams[i].name)}: <b>${V.picks[i]!=null?'Eingeloggt':'wählt …'}</b></span>`).join('');
   }
   function slots(){return teamList().map((t,i)=>`<div class="pvSlot ${ready[i]?'ok':''}" style="--tc:${t.color}"><span>${esc2(t.name)}</span><b>${ready[i]?'bereit':'…'}</b></div>`).join('')}
@@ -6790,19 +6791,20 @@ const PV=(function(){
     try{ROOM=sessionStorage.getItem('aktex-room')}catch(e){}
     if(!ROOM){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';ROOM='';for(let i=0;i<8;i++)ROOM+=A[Math.floor(Math.random()*A.length)];try{sessionStorage.setItem('aktex-room',ROOM)}catch(e){}}
     Net.onmsg=(t,m)=>{if(t==='p')onMsg(m)};
-    Net.onstate=on=>{if(on&&!HYB){HYB=true;document.getElementById('pvQRBtn').hidden=false}if(on){lastAll=null;last=[null,null,null,null];sync()}};
+    Net.onstate=on=>{if(on&&!HYB){HYB=true;document.getElementById('pvQRBtn').hidden=!USE;document.getElementById('voteLab').hidden=false;document.getElementById('segVote').hidden=false}if(on){lastAll=null;last=[null,null,null,null];sync()}};
     Net.start(ROOM);Net.sub('p');
     const sb=document.getElementById('startBtn'),orig=sb.onclick;
-    sb.onclick=e=>{if(HYB)lobby(()=>orig.call(sb,e));else orig.call(sb,e)};
+    sb.onclick=e=>{if(HYB&&USE)lobby(()=>orig.call(sb,e));else orig.call(sb,e)};
+    document.querySelectorAll('#segVote button').forEach(b=>b.onclick=()=>{USE=b.dataset.v==='1';document.querySelectorAll('#segVote button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('pvQRBtn').hidden=!(HYB&&USE);lastAll=null;sync()});
     document.getElementById('pvQRBtn').onclick=()=>lobby(null);
     setInterval(()=>{checkReady();sync()},1500);
   }
   return {
     init,
-    get on(){return HYB},
+    get on(){return HYB&&USE},
     get picks(){return V.picks},
     statHTML(){return '<div id="pvStat" class="pvStat"></div>'},
-    open(kind,elig,opts,onPick,onAll){if(!HYB)return;V.kind=kind;V.elig=elig.slice();V.opts=opts;V.picks={};V.onPick=onPick;V.onAll=onAll;V.r++;stat();sync()},
+    open(kind,elig,opts,onPick,onAll){if(!(HYB&&USE))return;V.kind=kind;V.elig=elig.slice();V.opts=opts;V.picks={};V.onPick=onPick;V.onAll=onAll;V.r++;stat();sync()},
     close(){if(!V.kind)return;V.kind=null;V.onAll=null;V.onPick=null;stat();sync()},
     letters:LC,
     ready:i=>ready[i]

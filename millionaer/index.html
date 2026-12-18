@@ -182,8 +182,8 @@ body.flash .wall{animation:flash .5s 3}
         <div class="lt"><small>Wer wird</small><strong>Verwaltungs-<br>millionär?</strong><em>Die Kommunikations-Show der US-VFA 13</em></div>
       </div>
       <div class="modes" id="modes">
-        <button class="mode" id="m-single" type="button"><b>Einzelspiel</b><span>Klassisch: 15 Fragen, Gewinnleiter, 3 Joker</span></button>
-        <button class="mode" id="m-multi" type="button"><b>Mehrspieler</b><span>2–6 Teams, Timer, Punkte und Siegerpodest</span></button>
+        <button class="mode" id="m-single" type="button"><b>Einzelspiel</b><span>An der Tafel: 15 Fragen, Gewinnleiter, 3 Joker</span></button>
+        <button class="mode" id="m-multi" type="button"><b>Teams an der Tafel</b><span>2–6 Teams ohne Handys – Antworten per Karte oder Handzeichen</span></button>
         <button class="mode" id="m-phone" type="button" hidden><b>Klasse per Handy</b><span>Bis 30 Personen spielen einzeln – jede und jeder stimmt geheim am Handy ab</span></button>
       </div>
     </section>
@@ -756,10 +756,10 @@ function renderTeams(){
 }
 function openSetup(mode){
   ac();setupMode=mode;panel("p-setup");
-  $("setup-h").textContent=mode==="single"?"Einzelspiel":"Mehrspieler";
+  $("setup-h").textContent=mode==="single"?"Einzelspiel":"Teams an der Tafel";
   $("setup-single").hidden=mode!=="single";$("setup-multi").hidden=mode==="single";PHN.setup(mode);
   if(mode==="phone"){$("setup-h").textContent="Klasse per Handy";say("Klasse per Handy! Alle scannen den QR-Code, tippen ihren Namen ein – und stimmen bei jeder Frage geheim ab.")}
-  else if(mode==="multi"){renderTeams();say("Mehrspieler! Die Teams zeigen ihre Antwort mit Karten oder Handzeichen – und die Spielleitung tippt sie hier ein. Pro Frage gibt es Punkte, je schwerer, desto mehr.")}
+  else if(mode==="multi"){renderTeams();say("Teams an der Tafel! Die Teams zeigen ihre Antwort mit Karten oder Handzeichen – und die Spielleitung tippt sie hier ein. Pro Frage gibt es Punkte, je schwerer, desto mehr.")}
   else{say("Ein Einzelspiel! Wie heißt unsere Kandidatin oder unser Kandidat heute?");setTimeout(()=>$("pname").focus(),300)}
 }
 

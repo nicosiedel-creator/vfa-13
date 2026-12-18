@@ -57,6 +57,8 @@ svg.ic{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;str
 .rules li{margin-bottom:9px;padding-left:6px}
 .rules b{color:#14191c}
 #setup{position:absolute;left:1000px;top:400px;width:800px;height:420px;padding:44px 52px}
+#setup.vote{top:330px;height:560px}
+#voteBox{margin-top:22px}
 #setup h3{font-size:34px;font-weight:600;margin-bottom:26px}
 .lbl{font-size:18px;letter-spacing:3px;color:#aab1b6;font-weight:600;margin:22px 0 12px;text-transform:uppercase}
 .seg{display:flex;gap:10px}
@@ -368,6 +370,7 @@ body.phone #phone{display:flex;flex-direction:column;position:fixed;inset:0;over
       <h3>Neues Spiel</h3>
       <div class="lbl">Anzahl Teams</div>
       <div class="seg" id="segTeams"><button data-v="3">3 Teams</button><button data-v="4">4 Teams</button></div>
+      <div id="voteBox" hidden><div class="lbl">Abstimmung</div><div class="seg" id="segVote"><button data-v="0">An der Tafel</button><button data-v="1">Mit Handys</button></div></div>
       <div class="go">
         <button class="btn" id="btnFull">
           <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
@@ -837,12 +840,17 @@ function shadeHex(hex,amt){ const n=parseInt(hex.slice(1),16); const cl=v=>Math.
 /* =========================================================
    STARTMENÜ
    ========================================================= */
-const settings={teams:4, names:DEFAULT_NAMES.slice(), time:75, scope:"full"};
+const settings={teams:4, names:DEFAULT_NAMES.slice(), time:75, scope:"full", phones:true};
 function renderSetup(){
   document.querySelectorAll("#segTeams button").forEach(b=>b.classList.toggle("on",+b.dataset.v===settings.teams));
+  document.querySelectorAll("#segVote button").forEach(b=>b.classList.toggle("on",!!+b.dataset.v===settings.phones));
+  $("#voteBox").hidden=!HYB;$("#setup").classList.toggle("vote",HYB);
+  $("#rule2").innerHTML=hybrid()?"Jedes Team wählt geheim auf dem Smartphone <b>A, B, C oder D</b> und loggt ein.":"Jedes Team tippt an der Tafel <b>A, B, C oder D</b> – die Wahl erscheint verdeckt als „Eingeloggt“.";
+  $("#btnStart").textContent=hybrid()?"Weiter":"Spiel starten";
 }
 function initSetup(){
   document.querySelectorAll("#segTeams button").forEach(b=>tap(b,()=>{settings.teams=+b.dataset.v;renderSetup();}));
+  document.querySelectorAll("#segVote button").forEach(b=>tap(b,()=>{settings.phones=!!+b.dataset.v;renderSetup();}));
   tap($("#btnStart"),()=>{ if(hybrid()) show("lobby"); else newGame(); });
   tap($("#btnFull"),()=>{ const d=document.documentElement;
     if(!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d); }
@@ -1346,7 +1354,7 @@ const PHONE=new URLSearchParams(location.search).has("join");
 let HYB=false;
 let ROOM=null;
 const HY={seen:[{},{},{},{}], ready:[false,false,false,false], last:[null,null,null,null], lastAll:null, timer:null};
-function hybrid(){ return HYB; }
+function hybrid(){ return HYB&&settings.phones; }
 function teamList(){ return S ? S.teams.map(t=>({name:t.name,color:t.color}))
   : DEFAULT_NAMES.slice(0,settings.teams).map((n,i)=>({name:n,color:TEAM_COLORS[i]})); }
 function checkReady(){
@@ -1428,7 +1436,7 @@ function boardInit(){
   if(!ROOM){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; ROOM=""; for(let i=0;i<8;i++) ROOM+=A[Math.floor(Math.random()*A.length)];
     try{ sessionStorage.setItem("pe-room",ROOM); }catch(e){} }
   Net.onmsg=(t,m)=>{ if(t==="p") boardMsg(m); };
-  Net.onstate=on=>{ if(on&&!HYB&&!S&&/^https?:$/.test(location.protocol)){ HYB=true; $("#rule2").innerHTML="Jedes Team wählt geheim auf dem Smartphone <b>A, B, C oder D</b> und loggt ein."; $("#btnStart").textContent="Weiter"; } if(on){ HY.lastAll=null; HY.last=[null,null,null,null]; syncNow(); } };
+  Net.onstate=on=>{ if(on&&!HYB&&!S&&/^https?:$/.test(location.protocol)){ HYB=true; renderSetup(); } if(on){ HY.lastAll=null; HY.last=[null,null,null,null]; syncNow(); } };
   Net.start(ROOM); Net.sub("p");
   tap($("#btnQR"),openQR);
   setInterval(()=>{ checkReady(); syncNow(); },1000);

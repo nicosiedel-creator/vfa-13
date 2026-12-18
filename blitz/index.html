@@ -81,6 +81,15 @@ h2{font-size:clamp(26px,2.6vw,40px);font-weight:900;font-stretch:118%;line-heigh
 .a.right .l{background:var(--ok);color:#03200f}
 .a.dim{opacity:.35}
 .manual .a{cursor:pointer}.manual .a:hover{border-color:var(--volt)}
+.trow{display:grid;grid-template-columns:150px repeat(var(--n),minmax(0,1fr));gap:10px;align-items:center}
+.trow b{font-weight:900;font-size:20px}
+.trow button{min-height:54px;border-radius:14px;border:2px solid var(--line);font-weight:900;font-size:22px}
+.trow.r b{color:var(--red)}.trow.b b{color:var(--blue)}
+.trow.r button.on{background:var(--red);border-color:var(--red);color:#fff}.trow.b button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.trows{display:grid;gap:10px}
+.a.wrong{border-color:var(--bad);background:rgba(255,59,92,.14);opacity:.6}
+.pickT{display:flex;gap:16px;justify-content:center}
+.pickT button{min-width:230px;min-height:96px;border-radius:20px;font-size:28px;font-weight:900;color:#fff}
 .note{background:rgba(43,212,106,.1);border:1.5px solid rgba(43,212,106,.45);border-radius:18px;padding:14px 20px;font-size:clamp(16px,1.3vw,22px);line-height:1.35}
 .note b{color:var(--ok)}
 .note.win{background:rgba(255,212,59,.12);border-color:rgba(255,212,59,.5)}
@@ -153,7 +162,8 @@ aside h3{font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--
       <div class="tcnt" id="tcnt" hidden></div>
       <div class="names" id="names"></div>
       <div class="row"><span class="mute" style="font-weight:800">Runden</span><div class="chips" id="c-n"><button data-v="5">5</button><button data-v="10" aria-pressed="true">10</button><button data-v="15">15</button></div></div>
-      <div class="row"><button class="ghost" id="b-back">Zurück</button><button class="cta" id="b-go">Los geht’s</button></div>
+      <div class="row"><button class="ghost" id="b-back">Zurück</button><button class="ghost" id="b-board">Ohne Handys spielen</button><button class="cta" id="b-go">Mit Handys los</button></div>
+      <p class="mute" style="font-size:16px">Ohne Handys: Team Rot gegen Team Blau – die Teams antworten per Handzeichen, du tippst an der Tafel.</p>
     </div>
   </section>
 
@@ -163,6 +173,7 @@ aside h3{font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--
       <div class="timer" id="timer"><i id="tbar"></i></div>
       <div class="q" id="q"></div>
       <div class="ans" id="ans"></div>
+      <div class="trows" id="trows" hidden></div>
       <div class="note" id="note" hidden></div>
       <div class="ctl"><span class="st" id="st"></span><span class="sp"></span><button class="ghost" id="b-qr" hidden>QR</button><button class="cta" id="b-act"></button></div>
     </div>
@@ -457,7 +468,8 @@ function toTitle(){clearInterval(G.tId);clearTimeout(G.dT);closeOv();G={mode:nul
 
 function openLobby(mode){
   ac();G.mode=mode;const M=MODES[mode];
-  $("lobH").textContent=M.name;$("lobSub").textContent=ONLINE?M.sub:"Ohne Handy-Verbindung: Die Antworten werden an der Tafel angetippt.";
+  $("lobH").textContent=M.name;$("lobSub").textContent=ONLINE?M.sub:"Ohne Handys: Team Rot gegen Team Blau – die Teams antworten per Handzeichen, du tippst an der Tafel.";
+  $("b-go").hidden=!ONLINE;$("b-board").className=ONLINE?"ghost":"cta";document.querySelector(".cnt").hidden=!ONLINE;$("names").hidden=!ONLINE;
   $("qr").innerHTML=ONLINE&&ROOM?QR.svg(joinURL()):"";$("qr").hidden=!ONLINE;
   lobbyList();show("p-lobby");
 }
@@ -477,19 +489,21 @@ function makeQs(){
     if(G.mode==="rf")return{t:x[0],a:["Richtig","Falsch"],c:x[1]?0:1,e:x[2]};
     const o=shuffle([0,1,2,3]);return{t:x[0],a:o.map(k=>x[1][k]),c:o.indexOf(0),e:x[2]}});
 }
-function startGame(){
-  ac();G.N=Math.min(G.N,(G.mode==="duell"?DUELL:G.mode==="buch"?BUCH:RF).length);
+function startGame(board){
+  ac();G.board=!!board||!ONLINE;G.N=Math.min(G.N,(G.mode==="duell"?DUELL:G.mode==="buch"?BUCH:RF).length);
   G.qs=makeQs();G.i=-1;G.ts={r:0,b:0};players.forEach(p=>{p.score=0;p.hits=0});
   SFX.start();show("p-play");nextRound();
 }
 function cur(){return G.qs[G.i]}
 function nextRound(){
   clearTimeout(G.dT);G.i++;if(G.i>=G.qs.length){endGame();return}
-  const q=cur();G.phase="ask";G.picks=new Map();G.out=new Set();G.win=null;G.firstOk=false;G.manual=players.size===0;
+  const q=cur();G.phase="ask";G.picks=new Map();G.out=new Set();G.win=null;G.firstOk=false;G.manual=G.board&&G.mode==="duell";G.tp={r:null,b:null};G.outT=new Set();
   $("mMode").textContent=MODES[G.mode].name;$("mRound").textContent=`Runde ${G.i+1} von ${G.qs.length}`;
   const qe=$("q");qe.textContent=q.t;qe.classList.remove("pop");void qe.offsetWidth;qe.classList.add("pop");
   const an=$("ans");an.className="ans"+(G.mode==="rf"?" rf":"")+(G.manual?" manual":"");
   an.innerHTML=q.a.map((t,k)=>`<button class="a" data-k="${k}"><span class="l">${L[k]}</span><span>${esc(t)}</span><span class="n"></span></button>`).join("");
+  const tr=$("trows");tr.hidden=!(G.board&&G.mode!=="duell");
+  if(!tr.hidden)tr.innerHTML=["r","b"].map(t=>`<div class="trow ${t}" style="--n:${q.a.length}"><b>${TEAM[t]}</b>${q.a.map((x,k)=>`<button data-t="${t}" data-k="${k}">${G.mode==="rf"?x:L[k]}</button>`).join("")}</div>`).join("");
   $("note").hidden=true;SFX.zap();
   G.tLeft=MODES[G.mode].time;G.tEnd=Date.now()+G.tLeft*1000;tick();clearInterval(G.tId);G.tId=setInterval(tick,250);
   ctl();side();sync();
@@ -520,7 +534,10 @@ function reveal(manualK){
   const cnt=q.a.map((_,k)=>[...G.picks.values()].filter(x=>x.k===k).length);
   if(G.picks.size)btn.forEach((b,k)=>b.querySelector(".n").textContent=cnt[k]?cnt[k]+(cnt[k]===1?" Person":" Personen"):"");
   let ok=0;const res={};
-  if(G.mode==="duell"){
+  if(G.board){
+    if(G.mode==="duell"){ok=G.win?1:0}
+    else{["r","b"].forEach(t=>{if(G.tp[t]===q.c){G.ts[t]++;ok++}});G.picks=new Map(["r","b"].filter(t=>G.tp[t]!=null).map(t=>[t,{k:G.tp[t],ms:0}]))}
+  }else if(G.mode==="duell"){
     let best=null;G.picks.forEach((x,id)=>{if(x.k===q.c&&(!best||x.ms<best.ms))best={id,ms:x.ms}});
     G.picks.forEach((x,id)=>{if(x.k===q.c)ok++});
     if(best){const p=players.get(best.id);if(p){G.ts[p.team]++;p.hits++;p.score++;G.win={id:p.id,name:p.name,team:p.team,ms:best.ms}}}
@@ -529,26 +546,28 @@ function reveal(manualK){
   }
   q.ok=ok;q.tot=G.picks.size;G.res=res;
   const n=$("note");n.className="note"+(G.win?" win":"");
-  if(G.manual&&manualK!=null){btn[manualK].classList.remove("dim");n.innerHTML=`<b>${manualK===q.c?"Richtig!":"Leider falsch."}</b> ${esc(q.e)}`}
+  if(G.board&&G.mode!=="duell"){const w=["r","b"].map(t=>`${TEAM[t]} ${G.tp[t]==null?"–":G.tp[t]===q.c?"✓":"✗"}`).join(" · ");n.innerHTML=`<b>${w}</b> – ${esc(q.e)}`;n.className="note"+(ok?" win":"")}
+  else if(G.board&&!G.win)n.innerHTML=`<b>Kein Punkt in dieser Runde.</b> ${esc(q.e)}`;
+  else if(G.board&&G.win)n.innerHTML=`<b>⚡ Punkt für ${TEAM[G.win.team]}!</b> ${esc(q.e)}`;
   else if(G.mode==="duell")n.innerHTML=G.win?`<b>⚡ ${esc(G.win.name)} holt den Punkt für ${TEAM[G.win.team]}</b> (${(G.win.ms/1000).toFixed(1).replace(".",",")} s) – ${esc(q.e)}`:`<b>Kein Punkt in dieser Runde.</b> ${esc(q.e)}`;
   else n.innerHTML=`<b>${ok} von ${G.picks.size} richtig.</b> ${esc(q.e)}`;
-  n.hidden=false;(ok||G.win||(G.manual&&manualK===q.c))?SFX.right():SFX.wrong();
+  n.hidden=false;(ok||G.win)?SFX.right():SFX.wrong();
   document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash");
   ctl();side(true);sync();
 }
 function ctl(){
-  const a=$("b-act");$("b-qr").hidden=!ONLINE;
-  if(G.phase==="ask"){a.textContent=G.manual?"Auflösen":"Auflösen";const tot=G.mode==="duell"?[...players.values()].filter(x=>x.team).length:players.size;
-    $("st").innerHTML=G.manual?"Antwort an der Tafel antippen":`Eingeloggt: <b>${G.picks.size} / ${tot}</b>`}
+  const a=$("b-act");$("b-qr").hidden=!ONLINE||G.board;
+  if(G.phase==="ask"){a.textContent="Auflösen";const tot=G.mode==="duell"?[...players.values()].filter(x=>x.team).length:players.size;
+    $("st").innerHTML=G.board?(G.mode==="duell"?"Antwort antippen – dann das Team wählen":"Antworten der Teams antippen, dann auflösen"):`Eingeloggt: <b>${G.picks.size} / ${tot}</b>`}
   else{a.textContent=G.i+1>=G.qs.length?"Zum Ergebnis →":"Nächste Runde →";$("st").textContent=""}
 }
 function rankList(){const s=[...players.values()].sort((a,b)=>b.score-a.score);const r={};s.forEach((p,i)=>r[p.id]=i&&p.score===s[i-1].score?r[s[i-1].id]:i+1);return{s,r}}
 function side(bump){
   const el=$("side");
-  if(G.mode==="duell"){
+  if(G.mode==="duell"||G.board){
     const tr=[...players.values()].filter(x=>x.team==="r").length,tb=[...players.values()].filter(x=>x.team==="b").length;
     const hits=[...players.values()].filter(p=>p.hits).sort((a,b)=>b.hits-a.hits).slice(0,5);
-    el.innerHTML=`<h3>Spielstand</h3><div class="vs"><div class="tm r ${bump&&G.win&&G.win.team==="r"?"bump":""}"><span>Team Rot<small>${tr} Personen</small></span><b>${G.ts.r}</b></div><div class="tm b ${bump&&G.win&&G.win.team==="b"?"bump":""}"><span>Team Blau<small>${tb} Personen</small></span><b>${G.ts.b}</b></div></div>${hits.length?`<h3 style="margin-top:8px">Schnellste Hände</h3>${hits.map((p,i)=>`<div class="rk"><span>${i+1}</span><span class="nm">${esc(p.name)}</span><span class="p">${p.hits}</span></div>`).join("")}`:""}`;
+    el.innerHTML=`<h3>Spielstand</h3><div class="vs"><div class="tm r ${bump&&G.win&&G.win.team==="r"?"bump":""}"><span>Team Rot${G.board?"":`<small>${tr} Personen</small>`}</span><b>${G.ts.r}</b></div><div class="tm b ${bump&&G.win&&G.win.team==="b"?"bump":""}"><span>Team Blau${G.board?"":`<small>${tb} Personen</small>`}</span><b>${G.ts.b}</b></div></div>${hits.length?`<h3 style="margin-top:8px">Schnellste Hände</h3>${hits.map((p,i)=>`<div class="rk"><span>${i+1}</span><span class="nm">${esc(p.name)}</span><span class="p">${p.hits}</span></div>`).join("")}`:""}`;
   }else{
     const {s}=rankList();
     el.innerHTML=`<h3>Rangliste</h3>${s.length?s.slice(0,10).map((p,i)=>`<div class="rk"><span>${i+1}</span><span class="nm">${esc(p.name)}</span><span class="p">${p.score}</span></div>`).join(""):'<p class="mute">Niemand am Handy dabei – die Klasse antwortet gemeinsam.</p>'}`;
@@ -556,7 +575,7 @@ function side(bump){
 }
 function endGame(){
   clearInterval(G.tId);G.phase="end";const e=$("p-end");
-  if(G.mode==="duell"){
+  if(G.mode==="duell"||G.board){
     const w=G.ts.r===G.ts.b?null:G.ts.r>G.ts.b?"r":"b";
     const hits=[...players.values()].filter(p=>p.hits).sort((a,b)=>b.hits-a.hits).slice(0,3);
     e.innerHTML=`<h2>Endstand</h2><div class="big"><span style="color:var(--red)">${G.ts.r}</span> : <span style="color:var(--blue)">${G.ts.b}</span></div><h1 style="color:${w==="r"?"var(--red)":w==="b"?"var(--blue)":"var(--volt)"}">${w?TEAM[w]+" gewinnt!":"Unentschieden!"}</h1>${hits.length?`<p class="rest">Schnellste Hände: ${hits.map(p=>`${esc(p.name)} (${p.hits})`).join(" · ")}</p>`:""}`;
@@ -565,7 +584,7 @@ function endGame(){
     e.innerHTML=`<h2>Siegerehrung</h2>${top.length?`<div class="podium" style="grid-template-columns:repeat(${ord.length},minmax(0,1fr))">${ord.map(r=>`<div class="pod"><div class="who">${esc(top[r].name)}</div><div class="pts">${top[r].score} Punkte</div><div class="blk" style="background:${C[r]};height:${H[r]}%">${r+1}</div></div>`).join("")}</div>${s.length>3?`<p class="rest">${s.slice(3).map((p,i)=>`${i+4}. ${esc(p.name)} (${p.score})`).join(" · ")}</p>`:""}`:'<p class="mute">Gespielt ohne Handys – gut gemacht, Klasse!</p>'}`;
   }
   e.innerHTML+=`<div class="row" style="justify-content:center"><button class="ghost" id="b-aw">Auswertung für die Lehrkraft</button><button class="cta" id="b-again">Nochmal spielen</button></div>`;
-  $("b-aw").onclick=auswert;$("b-again").onclick=()=>openLobby(G.mode);
+  $("b-aw").onclick=auswert;$("b-aw").hidden=G.board&&G.mode==="duell";$("b-again").onclick=()=>openLobby(G.mode);
   SFX.fanfare();show("p-end");
 }
 function auswert(){
@@ -579,6 +598,7 @@ function state(){
   const m={t:"state",ids:[...players.keys()],game:G.mode,teams:{}};
   players.forEach(p=>{if(p.team)m.teams[p.id]=p.team});
   if(G.screen==="lobby"){m.mode="lobby";return m}
+  if(G.board){m.mode="idle";return m}
   if(G.screen==="play"){
     m.mode="game";m.qi=G.i;m.N=G.qs.length;m.phase=G.phase;m.n=players.size;
     if(G.phase==="ask"){m.a=cur().a;m.locked=[...G.picks.keys()];m.out=[...G.out]}
@@ -606,10 +626,19 @@ function onMsg(m){
 /* Bedienung */
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>openLobby(b.dataset.mode));
 $("b-back").onclick=toTitle;$("h-home").onclick=()=>{if(G.screen==="play")ov(`<h2>Runde abbrechen?</h2><p>Der Spielstand geht verloren.</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="b-no">Weiterspielen</button><button class="cta" id="b-yes">Zum Start</button></div>`),$("b-no").onclick=closeOv,$("b-yes").onclick=toTitle;else toTitle()};
-$("b-go").onclick=startGame;
+$("b-go").onclick=()=>startGame(false);$("b-board").onclick=()=>startGame(true);
 $("c-n").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.N=+b.dataset.v;[...$("c-n").children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("b-act").onclick=()=>{if(G.phase==="ask")reveal();else if(G.phase==="show")nextRound()};
-$("ans").onclick=e=>{const b=e.target.closest(".a");if(b&&G.manual&&G.phase==="ask")reveal(+b.dataset.k)};
+$("ans").onclick=e=>{const b=e.target.closest(".a");if(!b||!G.board||G.phase!=="ask"||b.classList.contains("wrong"))return;const k=+b.dataset.k;
+  if(G.mode!=="duell")return;
+  const open=["r","b"].filter(t=>!G.outT.has(t));
+  ov(`<h2 style="text-align:center">Welches Team hat „${esc(L[k])}“ gesagt?</h2><div class="pickT">${open.map(t=>`<button data-t="${t}" style="background:var(--${t==="r"?"red":"blue"})">${TEAM[t]}</button>`).join("")}</div><div class="row" style="justify-content:center"><button class="ghost" id="b-ovx">Abbrechen</button></div>`);
+  $("b-ovx").onclick=closeOv;
+  document.querySelectorAll(".pickT button").forEach(x=>x.onclick=()=>{closeOv();const t=x.dataset.t;
+    if(k===cur().c){G.ts[t]++;G.win={team:t,name:TEAM[t],ms:0};reveal()}
+    else{G.outT.add(t);b.classList.add("wrong");SFX.wrong();if(G.outT.size>=2)reveal();else{$("st").innerHTML=`${TEAM[t]} lag falsch – jetzt darf ${TEAM[t==="r"?"b":"r"]}!`}}})};
+$("trows").onclick=e=>{const b=e.target.closest("button");if(!b||G.phase!=="ask")return;const t=b.dataset.t,k=+b.dataset.k;G.tp[t]=G.tp[t]===k?null:k;
+  b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",G.tp[t]===+x.dataset.k));SFX.pick();if(G.tp.r!=null&&G.tp.b!=null)setTimeout(()=>{if(G.phase==="ask")reveal()},600)};
 $("b-qr").onclick=()=>{ov(`<h2 style="text-align:center">Mitspielen</h2><div class="qrbig">${QR.svg(joinURL())}</div><p class="mute" style="text-align:center">Mit der Handy-Kamera scannen und den Namen eintippen.</p><div class="row" style="justify-content:center"><button class="cta" id="b-ovx">Schließen</button></div>`);$("b-ovx").onclick=closeOv};
 $("h-snd").onclick=e=>{sound=!sound;e.currentTarget.setAttribute("aria-pressed",sound);e.currentTarget.textContent=sound?"Ton an":"Ton aus"};
 $("h-fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
