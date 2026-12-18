@@ -93,6 +93,11 @@ svg.ic{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;str
   box-shadow:0 3px 8px rgba(0,0,0,.6);transition:left 1.4s cubic-bezier(.2,.8,.2,1);z-index:2}
 .baro .bl{display:flex;justify-content:space-between;font-size:14px;color:#9ea6ab}
 .ctrl{display:flex;gap:10px;margin-left:auto}
+#btnVoice{white-space:nowrap}#btnVoice[aria-pressed=false]{opacity:.6}
+#readPill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;padding:10px 22px;border-radius:999px;background:rgba(20,26,30,.92);color:#f4f2ed;font-size:20px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
+#readPill i{width:12px;height:12px;border-radius:50%;background:#e0a33a;animation:rp 1s infinite alternate}
+#readPill small{color:#aab1b6;font-weight:500;font-size:16px}
+@keyframes rp{to{opacity:.25;transform:scale(.6)}}
 .timer{position:relative;width:126px;height:126px;flex:none;margin-right:-8px;border-radius:50%;
   background:conic-gradient(from 20deg,#8e9498,#d5d8da,#7d8387,#c8ccce,#8e9498,#dfe2e3,#8e9498);
   box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.4)}
@@ -397,6 +402,7 @@ body.phone #phone{display:flex;flex-direction:column;position:fixed;inset:0;over
         <div class="bl"><span>Sachlich</span><span>Angespannt</span><span>Gereizt</span><span>Eskalation</span></div>
       </div>
       <div class="ctrl">
+        <button class="btn small" id="btnVoice" aria-pressed="true">🔊 Vorlesen</button>
         <button class="btn small" id="btnPause">Pause</button>
         <button class="btn small primary" id="btnMain">Aufdecken</button>
         <button class="btn small" id="btnMenu" aria-label="Menü">
@@ -895,7 +901,77 @@ function nextRound(){
   else if(st.pre) showPre(st.pre,()=>startTimer());
   else startTimer();
 }
-function startTimer(){ closeOverlay(); S.cur.running=true; renderTeams(); renderControls(); }
+
+/* ---------- Vorlesen ---------- */
+const VO=(function(){
+  const OK="speechSynthesis" in window;
+  let on=OK, voices={f:null,m:null,n:null}, queue=[], cb=null, guard=null, gen=0;
+  function load(){ if(!OK) return; const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));
+    const nat=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?10:0)+(/google/i.test(v.name)?3:0)+(v.localService?0:1);
+    const F=/katja|anna|petra|hedda|marlene|vicki|helena|amala|seraphina|louisa|elke|tanja|ingrid|female|google deutsch/i, M=/conrad|stefan|markus|yannick|killian|florian|hans|viktor|ralf|bernd|male/i;
+    const best=a=>a.sort((x,y)=>nat(y)-nat(x))[0]||null;
+    voices.f=best(vs.filter(v=>F.test(v.name)&&!M.test(v.name)))||best(vs.slice());
+    voices.m=best(vs.filter(v=>M.test(v.name)))||voices.f;
+    voices.n=voices.m&&voices.m!==voices.f?voices.m:voices.f; }
+  if(OK){ load(); try{ speechSynthesis.onvoiceschanged=load; }catch(e){} }
+  const FEM=/\bFrau\b|Martina|Sandra|Anna|Petra|Julia|Lena|Sabine|Claudia|Monika|Andrea|Katrin|Nicole|Stefanie|Susanne|Maria|Laura|Sarah|Lisa|Eva|Heidi|Demir|Melanie|Jana|Nina/;
+  function gender(name){ return FEM.test(name||"")?"f":"m"; }
+  function clean(h){ const d=document.createElement("div"); d.innerHTML=String(h||""); return d.textContent.replace(/[„“”"»«]/g,"").replace(/\s+/g," ").trim(); }
+  function sentences(t){ return t.split(/(?<=[.!?…:])\s+/).filter(x=>x.trim()); }
+  function next(my){
+    if(my!==gen) return;
+    clearTimeout(guard);
+    if(!queue.length){ const f=cb; cb=null; pill(false); if(f) f(); return; }
+    const it=queue.shift(), v=voices[it.g]||voices.n;
+    const u=new SpeechSynthesisUtterance(it.t.replace(/…/g,"..."));
+    u.lang="de-DE"; if(v) u.voice=v;
+    const same=voices.f===voices.m;
+    u.pitch=it.g==="f"?(same?1.2:1.05):it.g==="m"?(same?.82:.95):1;
+    u.rate=it.g==="n"?1.02:.98;
+    let done=false; const fin=()=>{ if(done) return; done=true; setTimeout(()=>next(my),it.pause||120); };
+    u.onend=fin; u.onerror=fin;
+    guard=setTimeout(fin, it.t.length*95+2500);
+    speechSynthesis.speak(u);
+  }
+  function play(parts,onDone){
+    stop(); if(!on||!OK||!parts.length){ if(onDone) onDone(); return; }
+    queue=[]; parts.forEach(p=>{ const t=clean(p.t); if(!t) return; sentences(t).forEach((x,i,a)=>queue.push({t:x,g:p.g,pause:i===a.length-1?380:90})); });
+    cb=onDone||null; gen++; pill(true); try{ speechSynthesis.cancel(); }catch(e){}
+    const my=gen; setTimeout(()=>next(my),60);
+  }
+  function stop(){ gen++; clearTimeout(guard); queue=[]; if(OK) try{ speechSynthesis.cancel(); }catch(e){} pill(false); }
+  function skip(){ const f=cb; cb=null; stop(); if(f) f(); }
+  function pill(show){ let el=document.getElementById("readPill");
+    if(!show){ if(el) el.remove(); return; }
+    if(!el){ el=document.createElement("div"); el.id="readPill"; el.innerHTML='<i></i>Wird vorgelesen … <small>Tippen zum Überspringen</small>';
+      el.onclick=skip; (document.getElementById("case")||document.body).appendChild(el); } }
+  function set(v){ on=v&&OK; const b=document.getElementById("btnVoice"); if(b){ b.setAttribute("aria-pressed",on); b.textContent=on?"🔊 Vorlesen":"🔇 Vorlesen"; } if(!on) skip(); }
+  return {play,stop,skip,set,gender,get on(){return on},OK};
+})();
+function caseScript(){
+  const R=curR(), c=R.c, k=c.card, st=curSt(), out=[], g=k.person?VO.gender(k.person.name):"m";
+  if(R.si>0){
+    const sd=c.stages[R.si], br=S.branch[c.id]||"good", sit=typeof sd.situation==="string"?sd.situation:sd.situation[br];
+    out.push({t:sit,g:"n"});
+  }else if(k.type==="mail"){
+    out.push({t:`Eine E-Mail von ${k.from}. Betreff: ${k.subject}.`,g:"n"});
+    k.body.forEach(p=>out.push({t:p,g:VO.gender(k.from)}));
+    if(k.note) out.push({t:k.note,g:"n"});
+  }else if(k.type==="draft"){
+    out.push({t:"Ihr Entwurf:",g:"n"}); out.push({t:k.draft,g:"n"}); if(k.note) out.push({t:k.note,g:"n"});
+  }else if(k.type==="memo"){
+    out.push({t:k.text,g:"n"});
+  }else{
+    (k.lines||[]).forEach(l=>out.push({t:l.t,g:l.w==="them"?g:"n"}));
+  }
+  out.push({t:"Ihre Aufgabe: "+st.prompt,g:"n"});
+  return out;
+}
+function startTimer(){ closeOverlay();
+  if(VO.on&&S.cur.phase==="play"){ S.cur.running=false; renderControls(); const r=S.r;
+    VO.play(caseScript(),()=>{ if(S&&S.cur&&S.r===r&&S.cur.phase==="play"&&!$("#overlay").classList.contains("on")){ S.cur.running=true; renderTeams(); renderControls(); } });
+    return; }
+  S.cur.running=true; renderTeams(); renderControls(); }
 
 /* ---------- Timer ---------- */
 let lastT=performance.now();
@@ -951,7 +1027,7 @@ function fireInterrupt(){
       c.remain=Math.max(c.remain,it.min||30); c.total=Math.max(c.total,c.remain); c.fastLine=c.remain*.5; }
     if(it.kind==="zeit"){ c.remain=Math.min(c.remain,it.set); }
     closeOverlay(); c.running=true; renderAll(); checkAll(); };
-  bindOk(go); setTimeout(go,8000);
+  bindOk(go); VO.play([{t:`Eilmeldung: ${it.title}.`,g:"n"},{t:it.text,g:"n"}]); setTimeout(go,8000);
   renderTimer();
 }
 function showPre(pre,cb){
@@ -961,6 +1037,7 @@ function showPre(pre,cb){
     <div><h3 style="margin-bottom:6px">${pre.caller}</h3><p style="color:#c9cdd0;font-size:22px;margin-bottom:14px">${pre.role}</p><p>${pre.text}</p></div></div>
     <div class="acts"><button class="btn primary" id="ovOk">
     <svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Anruf annehmen</button></div></div>`;
+  VO.play([{t:`Eilmeldung: ${pre.title}.`,g:"n"},{t:pre.text,g:VO.gender(pre.caller)}]);
   bindOk(cb);
 }
 function showReaction(cb){
@@ -973,14 +1050,15 @@ function showReaction(cb){
     <div class="bubble paper">${txt}</div>
     <p style="font-size:23px;color:#c9cdd0">${br==="good"?"Ihr Einstieg hat gewirkt – jetzt kommt es auf den nächsten Schritt an.":"Der Einstieg der Mehrheit kam schlecht an – jetzt müssen Sie nachsteuern."}</p>
     <div class="acts"><button class="btn primary" id="ovOk">Nachsteuern</button></div></div>`;
+  VO.play([{t:txt,g:VO.gender(R.c.card.person.name)}]);
   bindOk(cb);
 }
 let _ovCb=null;
 function bindOk(cb){ _ovCb=cb; tap($("#ovOk"),cb); }
-function closeOverlay(){ _ovCb=null; const ov=$("#overlay"); ov.className=""; ov.innerHTML=""; }
+function closeOverlay(){ if(typeof VO!=="undefined"&&!document.getElementById("readPill")) VO.stop(); _ovCb=null; const ov=$("#overlay"); ov.className=""; ov.innerHTML=""; }
 
 /* ---------- Aufdecken & Wertung ---------- */
-function reveal(){
+function reveal(){ VO.stop();
   const c=S.cur; if(c.phase!=="play") return;
   clearTimeout(c.revealTimer);
   c.phase="reveal"; c.running=false;
@@ -1186,7 +1264,7 @@ function openMenu(){
 /* =========================================================
    ABSCHLUSS
    ========================================================= */
-function endGame(){
+function endGame(){ VO.stop();
   const ranked=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score||b.st.best-a.st.best);
   show("end");
   const played=S.rstats.length;
@@ -1529,6 +1607,8 @@ function phoneRender(){
 /* ---------- Start ---------- */
 tap($("#btnMain"),mainAction);
 tap($("#btnPause"),togglePause);
+tap($("#btnVoice"),()=>{ VO.set(!VO.on); });
+if(!VO.OK) $("#btnVoice").hidden=true;
 tap($("#btnMenu"),()=>{ if(S&&S.cur&&!$("#overlay").classList.contains("on")) openMenu(); });
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT") return;
