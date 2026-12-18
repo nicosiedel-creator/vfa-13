@@ -905,14 +905,15 @@ function nextRound(){
 /* ---------- Vorlesen ---------- */
 const VO=(function(){
   const OK="speechSynthesis" in window;
-  let on=OK, voices={f:null,m:null,n:null}, queue=[], cb=null, guard=null, gen=0;
+  let on=OK, voices={f:null,m:null,n:null,all:[]}, queue=[], cb=null, guard=null, gen=0;
   function load(){ if(!OK) return; const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));
     const nat=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?10:0)+(/google/i.test(v.name)?3:0)+(v.localService?0:1);
     const F=/katja|anna|petra|hedda|marlene|vicki|helena|amala|seraphina|louisa|elke|tanja|ingrid|female|google deutsch/i, M=/conrad|stefan|markus|yannick|killian|florian|hans|viktor|ralf|bernd|male/i;
     const best=a=>a.sort((x,y)=>nat(y)-nat(x))[0]||null;
     voices.f=best(vs.filter(v=>F.test(v.name)&&!M.test(v.name)))||best(vs.slice());
     voices.m=best(vs.filter(v=>M.test(v.name)))||voices.f;
-    voices.n=voices.m&&voices.m!==voices.f?voices.m:voices.f; }
+    voices.n=voices.m&&voices.m!==voices.f?voices.m:voices.f;
+    voices.all=vs.slice().sort((x,y)=>nat(y)-nat(x)); }
   if(OK){ load(); try{ speechSynthesis.onvoiceschanged=load; }catch(e){} }
   const FEM=/\bFrau\b|Martina|Sandra|Anna|Petra|Julia|Lena|Sabine|Claudia|Monika|Andrea|Katrin|Nicole|Stefanie|Susanne|Maria|Laura|Sarah|Lisa|Eva|Heidi|Demir|Melanie|Jana|Nina/;
   function gender(name){ return FEM.test(name||"")?"f":"m"; }
@@ -922,12 +923,12 @@ const VO=(function(){
     if(my!==gen) return;
     clearTimeout(guard);
     if(!queue.length){ const f=cb; cb=null; pill(false); if(f) f(); return; }
-    const it=queue.shift(), v=voices[it.g]||voices.n;
+    const it=queue.shift(), v=it.v||voices[it.g]||voices.n;
     const u=new SpeechSynthesisUtterance(it.t.replace(/…/g,"..."));
     u.lang="de-DE"; if(v) u.voice=v;
     const same=voices.f===voices.m;
-    u.pitch=it.g==="f"?(same?1.2:1.05):it.g==="m"?(same?.82:.95):1;
-    u.rate=it.g==="n"?1.02:.98;
+    u.pitch=it.pitch!=null?it.pitch:it.g==="f"?(same?1.2:1.05):it.g==="m"?(same?.82:.95):1;
+    u.rate=it.rate!=null?it.rate:it.g==="n"?1.02:.98;
     let done=false; const fin=()=>{ if(done) return; done=true; setTimeout(()=>next(my),it.pause||120); };
     u.onend=fin; u.onerror=fin;
     guard=setTimeout(fin, it.t.length*95+2500);
@@ -935,7 +936,7 @@ const VO=(function(){
   }
   function play(parts,onDone){
     stop(); if(!on||!OK||!parts.length){ if(onDone) onDone(); return; }
-    queue=[]; parts.forEach(p=>{ const t=clean(p.t); if(!t) return; sentences(t).forEach((x,i,a)=>queue.push({t:x,g:p.g,pause:i===a.length-1?380:90})); });
+    queue=[]; parts.forEach(p=>{ const t=clean(p.t); if(!t) return; sentences(t).forEach((x,i,a)=>queue.push({t:x,g:p.g,v:p.v,pitch:p.pitch,rate:p.rate,pause:i===a.length-1?(p.pause||380):90})); });
     cb=onDone||null; gen++; pill(true); try{ speechSynthesis.cancel(); }catch(e){}
     const my=gen; setTimeout(()=>next(my),60);
   }
@@ -946,7 +947,24 @@ const VO=(function(){
     if(!el){ el=document.createElement("div"); el.id="readPill"; el.innerHTML='<i></i>Wird vorgelesen … <small>Tippen zum Überspringen</small>';
       el.onclick=skip; (document.getElementById("case")||document.body).appendChild(el); } }
   function set(v){ on=v&&OK; const b=document.getElementById("btnVoice"); if(b){ b.setAttribute("aria-pressed",on); b.textContent=on?"🔊 Vorlesen":"🔇 Vorlesen"; } if(!on) skip(); }
-  return {play,stop,skip,set,gender,get on(){return on},OK};
+  // Antwortstimmen: jede Antwort eigener Sprecher, Tonfall nach Inhalt
+  const SP=[{g:"f",p:1.0},{g:"m",p:1.0},{g:"f",p:1.12},{g:"m",p:.9}];
+  function answerVoice(k,text){
+    const sp=SP[k%4], pool=voices.all, same=voices.f===voices.m;
+    let v=sp.g==="f"?voices.f:voices.m;
+    if(pool.length>=4) v=pool[[0,1,2,3][k%4]%pool.length];
+    let pitch=same?[1.08,.84,1.22,.94][k%4]:sp.p, rate=1;
+    const t=text||"", tone=
+      /verstehe|tut mir leid|Gerne|hast recht|ärgern|Liebe Kolleg|melde mich|Damit es genau passt|Bitte senden|Hast du heute/i.test(t)?"warm":
+      /geht Sie gar nichts|Nicht mein Problem|Sicherheitsdienst|letzte Mal|empfindlich|Hätten Sie|in diesem Ton|unmöglich|furchtbar|Wie bereits|längst|Hätten Sie auch|unverschämt|!!!/i.test(t)?"hart":
+      /zuständig|nicht bei mir|kann ich nichts|nur die Zentrale|anderes Mal|morgen noch mal|nicht sagen|informieren Sie sich/i.test(t)?"abweisend":
+      /irgendwie|schau mal|Sorry|vergessen|wird schon|keine Sorgen|Alles im Griff|nichts versprechen|Wieso\?|einfach vor/i.test(t)?"locker":
+      /hingewiesen|erfolgen|gemäß|umgehend|Mitwirkung/i.test(t)?"amtlich":
+      /!/.test(t)?"hart":"neutral";
+    const M={warm:[1.04,.92],hart:[.9,1.12],abweisend:[.95,1.06],locker:[1.06,1.04],amtlich:[.94,.9],neutral:[1,1]}[tone];
+    return {v,pitch:+(pitch*M[0]).toFixed(2),rate:M[1],tone};
+  }
+  return {play,stop,skip,set,gender,answerVoice,get on(){return on},OK};
 })();
 function caseScript(){
   const R=curR(), c=R.c, k=c.card, st=curSt(), out=[], g=k.person?VO.gender(k.person.name):"m";
@@ -964,7 +982,16 @@ function caseScript(){
   }else{
     (k.lines||[]).forEach(l=>out.push({t:l.t,g:l.w==="them"?g:"n"}));
   }
-  out.push({t:"Ihre Aufgabe: "+st.prompt,g:"n"});
+  out.push({t:"Ihre Aufgabe: "+st.prompt,g:"n",pause:600});
+  st.options.forEach((o,i)=>{
+    const raw=optText(i).replace(/<[^>]+>/g,""), m=raw.match(/^(.*?)[„"]([^“"]+)[“"](.*)$/);
+    out.push({t:L[i]+".",g:"n",pause:250});
+    if(m){ const av=VO.answerVoice(i,m[2]);
+      if(m[1].trim()) out.push({t:m[1].replace(/[:–-]\s*$/,""),g:"n",pause:150});
+      out.push({t:m[2],g:"n",v:av.v,pitch:av.pitch,rate:av.rate,pause:550});
+      if(m[3].trim()) out.push({t:m[3],g:"n",pause:550});
+    } else out.push({t:raw,g:"n",rate:.98,pause:550});
+  });
   return out;
 }
 function startTimer(){ closeOverlay();
