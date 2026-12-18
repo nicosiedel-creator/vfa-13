@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Der Posteingang – Krisen, Klartext & Tonfall</title>
+<style>
+:root{
+  --ink:#1f252a; --ink2:#4a5157; --muted:#8b9196;
+  --q-best:#5f8a6a; --q-ok:#8c8a58; --q-weak:#a87a3e; --q-esk:#94443a; --q-none:#6c7075;
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.38  0 0 0 0 0.31  0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --fibre:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#141719;color:#eef0f1;
+  font-family:"Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);filter:blur(5px) saturate(.82) brightness(.92)}
+#shade{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(12,14,16,.18),rgba(12,14,16,.72));pointer-events:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%}
+.screen{position:absolute;inset:0;display:none}
+.screen.active{display:block}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+.glass{background:linear-gradient(180deg,rgba(36,42,48,.74),rgba(22,26,30,.80));
+  -webkit-backdrop-filter:blur(18px) saturate(1.05);backdrop-filter:blur(18px) saturate(1.05);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 26px 60px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.3);border-radius:14px}
+.paper{background-color:#eeeae1;background-image:var(--noise),var(--fibre),linear-gradient(180deg,#f5f2eb,#e7e2d7);
+  color:var(--ink);border-radius:5px;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 0 0 1px rgba(0,0,0,.06),0 34px 60px rgba(0,0,0,.5),0 8px 16px rgba(0,0,0,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:64px;padding:0 30px;border-radius:10px;
+  font-size:24px;font-weight:600;letter-spacing:.2px;color:#f2f3f3;
+  background:linear-gradient(180deg,#4f5a62,#363e45);border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 8px 18px rgba(0,0,0,.35);transition:transform .08s,filter .15s}
+.btn.primary{background:linear-gradient(180deg,#5d7f72,#3f5d52);}
+.btn.small{height:52px;font-size:19px;padding:0 20px}
+.btn.press,.tile.press,.jk.press,.seg button.press{transform:scale(.97);filter:brightness(1.12)}
+.btn:disabled{opacity:.4;pointer-events:none}
+svg.ic{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- START ---------- */
+#scr-start .kicker{position:absolute;left:120px;top:110px;font-size:22px;letter-spacing:5px;color:#c9cdd0;font-weight:600}
+#scr-start h1{position:absolute;left:116px;top:150px;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:112px;letter-spacing:-1px;color:#f4f2ed;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#scr-start h2{position:absolute;left:122px;top:290px;font-weight:300;font-size:44px;color:#d8d5cd;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.stack{position:absolute;left:150px;top:400px;width:700px;height:600px}
+.stack .sheet{position:absolute;inset:0}
+.stack .s1{transform:rotate(-4.5deg) translate(-14px,16px);filter:brightness(.86)}
+.stack .s2{transform:rotate(2.2deg) translate(10px,8px);filter:brightness(.93)}
+.stack .s3{transform:rotate(-.8deg);padding:52px 60px}
+.stack .clip{position:absolute;top:-28px;left:90px;width:34px;height:96px;border:5px solid #a9adb0;border-radius:17px;
+  box-shadow:0 3px 4px rgba(0,0,0,.35),inset 0 0 2px rgba(255,255,255,.7);z-index:3;transform:rotate(-2deg)}
+.stack .clip:after{content:"";position:absolute;left:5px;top:12px;width:14px;height:62px;border:4px solid #b9bdc0;border-top:none;border-radius:0 0 10px 10px}
+.stamp{position:absolute;right:52px;top:42px;transform:rotate(-8deg);border:4px double rgba(128,42,36,.72);color:rgba(128,42,36,.78);
+  padding:8px 16px;font:700 22px/1.15 "Courier New",monospace;letter-spacing:2px;text-align:center;mix-blend-mode:multiply}
+.rules h3{font-family:Georgia,serif;font-size:34px;font-weight:400;margin-bottom:22px;border-bottom:1px solid rgba(0,0,0,.18);padding-bottom:12px;width:62%}
+.rules ol{margin-left:30px;font-size:21px;line-height:1.42;color:#2b3237}
+.rules li{margin-bottom:9px;padding-left:6px}
+.rules b{color:#14191c}
+#setup{position:absolute;left:1000px;top:400px;width:800px;height:420px;padding:44px 52px}
+#setup h3{font-size:34px;font-weight:600;margin-bottom:26px}
+.lbl{font-size:18px;letter-spacing:3px;color:#aab1b6;font-weight:600;margin:22px 0 12px;text-transform:uppercase}
+.seg{display:flex;gap:10px}
+.seg button{flex:1;height:64px;border-radius:10px;font-size:23px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#cfd4d7}
+.seg button.on{background:linear-gradient(180deg,#5d7f72,#3f5d52);color:#fff;border-color:rgba(255,255,255,.25);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.names label{display:flex;align-items:center;gap:12px;height:62px;padding:0 14px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.names label .sw{width:16px;height:38px;border-radius:4px;flex:none}
+.names input{flex:1;min-width:0;height:100%;background:none;border:0;color:#f2f3f3;font-size:23px;font-family:inherit;outline:none;-webkit-user-select:text;user-select:text}
+.names label.off{opacity:.25;pointer-events:none}
+#setup .go{position:absolute;left:52px;right:52px;bottom:44px;display:flex;gap:14px}
+#setup .go .btn.primary{flex:1;height:84px;font-size:30px}
+
+/* ---------- GAME ---------- */
+#hdr{position:absolute;left:40px;right:40px;top:24px;height:124px;display:flex;align-items:center;gap:22px;padding:0 26px}
+.brand{width:270px}
+.brand small{display:block;font-size:12px;letter-spacing:1.6px;white-space:nowrap;color:#9ea6ab;font-weight:600}
+.brand b{display:block;font-family:Georgia,serif;font-weight:400;font-size:36px;color:#f1efe9;margin-top:4px}
+.rnd{width:380px;border-left:1px solid rgba(255,255,255,.1);padding-left:22px}
+.rnd .r1{font-size:16px;letter-spacing:3px;color:#9ea6ab;font-weight:600}
+.rnd .r2{font-size:44px;font-weight:600;line-height:1.05}
+.rnd .r2 span{font-size:26px;color:#9ea6ab;font-weight:400}
+.rnd .r3{font-size:17px;color:#c9cdd0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.baro{width:520px;border-left:1px solid rgba(255,255,255,.1);padding-left:22px}
+.baro .bt{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;letter-spacing:3px;color:#9ea6ab;font-weight:600}
+.baro .bt b{letter-spacing:0;font-size:22px;color:#eef0f1}
+.track{position:relative;height:26px;margin:12px 0 6px;border-radius:13px;
+  background:linear-gradient(90deg,#5f8a6a 0%,#8f9460 35%,#b0804a 62%,#94443a 100%);
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.08)}
+.track:after{content:"";position:absolute;inset:0;border-radius:13px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%)}
+.needle{position:absolute;top:-9px;width:10px;height:44px;margin-left:-5px;border-radius:5px;background:linear-gradient(90deg,#d9dcde,#ffffff,#b9bdc0);
+  box-shadow:0 3px 8px rgba(0,0,0,.6);transition:left 1.4s cubic-bezier(.2,.8,.2,1);z-index:2}
+.baro .bl{display:flex;justify-content:space-between;font-size:14px;color:#9ea6ab}
+.ctrl{display:flex;gap:10px;margin-left:auto}
+.timer{position:relative;width:126px;height:126px;flex:none;margin-right:-8px;border-radius:50%;
+  background:conic-gradient(from 20deg,#8e9498,#d5d8da,#7d8387,#c8ccce,#8e9498,#dfe2e3,#8e9498);
+  box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.4)}
+.timer .face{position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2e353b,#15191c);box-shadow:inset 0 4px 10px rgba(0,0,0,.7)}
+.timer svg{position:absolute;inset:9px;width:108px;height:108px;transform:rotate(-90deg)}
+.timer .trk{stroke:rgba(255,255,255,.08);stroke-width:7;fill:none}
+.timer .tprog{stroke:#9fc2ad;stroke-width:7;fill:none;stroke-linecap:round;transition:stroke .4s}
+.timer.low .tprog{stroke:#c7735f}
+.timer .tnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}
+.timer.paused .tnum{font-size:20px;letter-spacing:2px;color:#c9cdd0}
+
+#case{position:absolute;left:40px;top:168px;width:900px;height:572px;display:flex;flex-direction:column;overflow:hidden}
+#opts{position:absolute;left:960px;top:168px;width:920px;height:572px;padding:22px 26px;display:flex;flex-direction:column}
+.cardhd{display:flex;align-items:center;gap:14px;white-space:nowrap;padding:16px 26px;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.09));border-bottom:1px solid rgba(0,0,0,.12);font-size:19px;color:var(--ink2);font-weight:600;letter-spacing:.3px}
+.cardhd .cat{margin-left:auto;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:#6d5442;border:1px solid rgba(109,84,66,.4);padding:5px 12px;border-radius:4px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:#7c3b33}
+.live i{width:11px;height:11px;border-radius:50%;background:#a6463b;box-shadow:0 0 0 0 rgba(166,70,59,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(166,70,59,.55)}70%{box-shadow:0 0 0 12px rgba(166,70,59,0)}100%{box-shadow:0 0 0 0 rgba(166,70,59,0)}}
+.person{display:flex;align-items:center;gap:18px;padding:16px 26px 8px}
+.person .live{margin-left:auto;font-size:18px}
+.mono{width:66px;height:66px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:600 24px Georgia,serif;color:#f1ece3;letter-spacing:1px;
+  background-image:var(--noise),radial-gradient(circle at 35% 30%,#7d6a58,#4a3c30 70%,#33291f);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.25),inset 0 -4px 8px rgba(0,0,0,.4),0 4px 10px rgba(0,0,0,.35)}
+.person .pn{font-size:25px;font-weight:600}
+.person .pr{font-size:18px;color:var(--ink2)}
+.cbody{flex:1;overflow-y:auto;padding:10px 30px 24px;font-size:24px;line-height:1.42;scrollbar-width:thin}
+.mailhd{padding:16px 30px 12px;border-bottom:1px solid rgba(0,0,0,.1);font-size:19px;color:var(--ink2);line-height:1.6}
+.mailhd .row{display:flex;gap:14px}
+.mailhd .row span{width:88px;color:#7d8488}
+.mailhd .subj{font-size:26px;color:var(--ink);font-weight:600;margin-top:4px;line-height:1.25}
+.mailbody{font-family:Georgia,"Times New Roman",serif}
+.mailbody p{margin-bottom:.7em}
+.note{margin-top:.6em;padding:.55em .8em;border-left:4px solid #8a7a5a;background:rgba(138,122,90,.12);font-size:.82em;color:#3f454a;font-family:"Segoe UI",Arial,sans-serif;line-height:1.38}
+.note.add{border-left-color:#94443a;background:rgba(148,68,58,.1)}
+.note.add b{color:#7a3329;letter-spacing:1px}
+.ln{margin:.45em 0;max-width:92%}
+.ln .who{font-size:.66em;letter-spacing:1px;text-transform:uppercase;color:#7d8488;font-weight:600;margin-bottom:2px}
+.ln .tx{display:inline-block;padding:.45em .75em;border-radius:3px 14px 14px 14px;background:rgba(255,255,255,.65);box-shadow:0 1px 3px rgba(0,0,0,.12);font-family:Georgia,serif}
+.ln.sys{max-width:100%;font-size:.8em;color:#545b60;font-style:italic;border-left:3px solid rgba(0,0,0,.18);padding-left:.7em}
+.ln.new .tx{background:#fff7e8;box-shadow:0 0 0 2px rgba(166,120,60,.45),0 2px 6px rgba(0,0,0,.15)}
+.ln.new{animation:slidein .7s ease-out}
+.ln.sys.new{border-left-color:#a67a3c;color:#3d3326}
+@keyframes slidein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.chat .ln .tx{font-family:"Segoe UI",Arial,sans-serif;background:#e2e6e8}
+.draft{font-family:Georgia,serif;white-space:pre-wrap;background:rgba(255,255,255,.55);padding:.9em 1.1em;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+
+.prompt{font-size:27px;font-weight:600;line-height:1.25;color:#f4f2ed;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start}
+.prompt .pk{flex:none;font-size:15px;letter-spacing:3px;color:#9ea6ab;padding-top:8px}
+.olist{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:10px;font-size:22px}
+.opt{position:relative;display:flex;gap:16px;align-items:flex-start;padding:.5em .7em;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);transition:all .5s}
+.opt .ol{flex:none;width:1.9em;height:1.9em;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2em;
+  background:linear-gradient(180deg,#e9e6df,#c9c5bb);color:#22282c;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+.opt .ot{line-height:1.33;color:#e7e9ea;padding-top:.1em}
+.opt .meta{display:none}
+.opt.rev{opacity:.6}
+.opt.rev:not(.q-best) .ot{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.opt.rev.q-best{opacity:1;background:rgba(95,138,106,.22);border-color:rgba(140,190,155,.7);box-shadow:0 0 0 2px rgba(120,170,135,.35)}
+.opt.rev .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:.35em;align-items:center}
+.qb{display:inline-block;font-size:15px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:4px;color:#fff}
+.qb.q-best{background:var(--q-best)}.qb.q-ok{background:var(--q-ok)}.qb.q-weak{background:var(--q-weak)}.qb.q-esk{background:var(--q-esk)}.qb.q-none{background:var(--q-none)}
+.chip{font-size:15px;font-weight:600;padding:3px 10px;border-radius:12px;color:#fff;background:var(--tc);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.opt.gone .ot{text-decoration:line-through;opacity:.5}
+
+#teams{position:absolute;left:40px;right:40px;top:762px;height:294px;display:grid;gap:20px}
+.tz{position:relative;display:flex;flex-direction:column;padding:14px 16px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(36,42,48,.80),rgba(22,26,30,.86));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.tz:before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--tc)}
+.tz:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--tcs),transparent 40%)}
+.tzh{display:flex;align-items:center;gap:12px;height:52px;margin-top:4px;position:relative;z-index:1}
+.tzh .nm{font-size:25px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tzh .sc{font-size:40px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.tzh .sc.bump{animation:bump .8s}
+@keyframes bump{30%{transform:scale(1.35);color:#d9e8dc}}
+.tzh .st{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#9ea6ab}
+.tmain{position:relative;flex:1;margin:10px 0;z-index:1}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:100%}
+.tile{border-radius:10px;font-size:58px;font-weight:700;color:#22282c;
+  background:linear-gradient(180deg,#efece5,#cfcbc1);box-shadow:0 1px 0 #fff inset,0 -3px 0 rgba(0,0,0,.18) inset,0 8px 16px rgba(0,0,0,.45);transition:transform .08s}
+.tile.gone{opacity:.18;background:#6d7174;color:#333;box-shadow:none;pointer-events:none;text-decoration:line-through}
+.tiles.idle .tile{opacity:.45;pointer-events:none}
+.locked,.result{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:18px;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 12px,rgba(255,255,255,0) 12px 24px),linear-gradient(180deg,#23292e,#171b1e);border:1px solid rgba(255,255,255,.12)}
+.locked .lk{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#e9ece9}
+.locked .lk svg{width:40px;height:40px;stroke:#cfe0d4;stroke-width:2;fill:none}
+.locked .chg{position:absolute;right:10px;top:8px;font-size:16px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#c9cdd0}
+.result{justify-content:flex-start;padding:0 18px}
+.result .big{width:96px;height:96px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:700;color:#22282c;background:linear-gradient(180deg,#efece5,#cfcbc1)}
+.result .big.none{background:#555a5e;color:#aaa;font-size:30px}
+.result .rq{display:flex;flex-direction:column;gap:6px;min-width:0}
+.result .pts{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.result .pts.pos{color:#bfe0c8}.result .pts.neg{color:#eaa596}
+.result .why{font-size:15px;color:#b8bec2;line-height:1.3}
+.jkrow{display:flex;gap:10px;height:58px;position:relative;z-index:1}
+.jk{flex:1;border-radius:10px;font-size:20px;font-weight:600;color:#e6e9ea;background:linear-gradient(180deg,#46505a,#30373e);border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:10px}
+.jk .jt{font-size:23px;font-weight:700;letter-spacing:1px}
+.jk.used{opacity:.3;pointer-events:none;text-decoration:line-through}
+.jk.active{background:linear-gradient(180deg,#a68548,#77602f);border-color:rgba(255,230,180,.5);color:#fff}
+.jk.bonus{background:linear-gradient(180deg,#5d7f72,#3f5d52)}
+.jk.bonus.given{background:linear-gradient(180deg,#a68548,#77602f)}
+.jk.off{opacity:.35;pointer-events:none}
+
+/* Evaluation inside case */
+.eval{padding:22px 32px 20px;overflow:hidden;flex:1;display:flex;flex-direction:column;font-size:21px}
+.eval .eh{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.eval .eh .tag{font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#6d5442;font-weight:700}
+.eval .best{font-family:Georgia,serif;font-size:1.45em;line-height:1.2;margin-bottom:.4em}
+.eval .best b{display:inline-flex;width:1.45em;height:1.45em;align-items:center;justify-content:center;background:var(--q-best);color:#fff;border-radius:6px;margin-right:10px;font-family:"Segoe UI",Arial,sans-serif}
+.eval .wy{line-height:1.42;color:#2b3237;margin-bottom:.6em}
+.eval .fbl{display:flex;flex-direction:column;gap:.38em;font-size:.86em;line-height:1.32;color:#363d42}
+.eval .fbl div{display:flex;gap:12px;align-items:flex-start}
+.eval .fbl .k{flex:none;width:1.7em;height:1.7em;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.eval .mood{margin-top:auto;padding-top:.6em;border-top:1px solid rgba(0,0,0,.12);display:flex;gap:16px;align-items:center;font-size:.9em;color:#363d42}
+.eval .mood b{color:#1f252a}
+.toggle{margin-left:auto;font-size:16px;padding:8px 14px;border-radius:8px;background:rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.15);color:#3a4146}
+
+/* Overlay */
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:50;background:rgba(8,10,12,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#overlay.on{display:flex;animation:fade .35s}
+#overlay.top{align-items:flex-start;padding-top:150px;background:rgba(8,10,12,.35)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.ovc{width:1100px;padding:44px 54px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.ovc h4{font-size:18px;letter-spacing:4px;text-transform:uppercase;color:#a9b0b5;margin-bottom:12px}
+.ovc h3{font-family:Georgia,serif;font-weight:400;font-size:48px;margin-bottom:18px}
+.ovc p{font-size:27px;line-height:1.45;color:#dfe2e3}
+.ovc .acts{display:flex;gap:14px;justify-content:flex-end;margin-top:30px}
+.alert{border-left:10px solid #94443a;background:linear-gradient(180deg,rgba(62,30,28,.92),rgba(36,20,19,.94))}
+.alert h4{color:#e2a497;display:flex;align-items:center;gap:14px}
+.alert h4 i{width:14px;height:14px;border-radius:50%;background:#d0614f;animation:pulse 1.2s infinite}
+.alert .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:26px;overflow:hidden}
+.alert .bar div{height:100%;background:#d0614f;width:100%;animation:drain 8s linear forwards}
+@keyframes drain{to{width:0}}
+.callc{display:flex;gap:40px;align-items:center}
+.ring{position:relative;flex:none;width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ring:before,.ring:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(159,194,173,.6);animation:wave 2s infinite}
+.ring:after{animation-delay:1s}
+@keyframes wave{from{transform:scale(.8);opacity:1}to{transform:scale(1.35);opacity:0}}
+.ring .mono{width:130px;height:130px;font-size:44px}
+.reactc .ln{max-width:100%}
+.reactc .bubble{font-family:Georgia,serif;font-size:32px;line-height:1.4;padding:22px 28px;border-radius:4px 22px 22px 22px;margin:8px 0 20px}
+
+/* END */
+#scr-end h1{position:absolute;left:0;right:0;top:46px;text-align:center;font-family:Georgia,serif;font-weight:400;font-size:66px;color:#f4f2ed;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+#scr-end .sub{position:absolute;left:0;right:0;top:132px;text-align:center;font-size:24px;color:#c9cdd0}
+#podium{position:absolute;left:80px;top:200px;width:860px;height:560px;display:flex;align-items:flex-end;justify-content:center;gap:18px}
+.pod{width:260px;display:flex;flex-direction:column;align-items:center}
+.pod .pn{font-size:30px;font-weight:600;text-align:center;margin-bottom:6px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pod .ps{font-size:56px;font-weight:700;margin-bottom:14px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pod .blk{width:100%;border-radius:6px 6px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:20px;
+  font:400 80px Georgia,serif;color:rgba(255,255,255,.85);text-shadow:0 2px 0 rgba(0,0,0,.4);
+  background-image:var(--noise),linear-gradient(180deg,#8b8780,#5d5a55);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 20px 40px rgba(0,0,0,.55);border-top:6px solid var(--tc)}
+.pod.p1 .blk{background-image:var(--noise),linear-gradient(180deg,#a99d84,#6f6554)}
+#fourth{position:absolute;left:80px;width:860px;top:790px;text-align:center;font-size:24px;color:#c9cdd0}
+#stats{position:absolute;left:990px;top:200px;width:880px;height:560px;padding:28px 32px}
+#stats h3,#rstats h3{font-size:16px;letter-spacing:3px;text-transform:uppercase;color:#a9b0b5;margin-bottom:14px}
+#stats table{width:100%;border-collapse:collapse;font-size:21px}
+#stats th{font-size:15px;letter-spacing:1px;color:#9ea6ab;text-align:right;font-weight:600;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.12)}
+#stats th:first-child,#stats td:first-child{text-align:left}
+#stats td{padding:12px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+#stats td .sw{display:inline-block;width:12px;height:26px;border-radius:3px;vertical-align:middle;margin-right:10px}
+#stats .moodend{margin-top:22px;font-size:20px;color:#c9cdd0}
+#rstats{position:absolute;left:80px;right:50px;top:850px;height:200px;padding:20px 28px;display:flex;gap:30px}
+#rstats .bars{flex:1;display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:8px}
+#rstats .bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+#rstats .b{width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#7fa58a,#4d6e58);min-height:3px}
+#rstats .bn{font-size:14px;color:#9ea6ab}
+#rstats .bp{font-size:13px;color:#cfd4d7}
+#rstats .endbtns{display:flex;flex-direction:column;gap:12px;justify-content:center;width:330px}
+#rstats .endbtns .btn{width:100%}
+
+/* ---------- Lobby & QR ---------- */
+.brand .qrbtn{margin-top:8px;height:30px;padding:0 12px;border-radius:7px;font-size:14px;font-weight:600;color:#c9cdd0;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:none}
+.brand .qrbtn.on{display:inline-flex;align-items:center}
+#scr-lobby h1{position:absolute;left:96px;top:70px;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:62px;color:#f4f2ed;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#lobbyQR{position:absolute;left:100px;top:190px;width:700px;height:840px;padding:40px;display:flex;flex-direction:column;align-items:center}
+.qrbox{background:#fff;border-radius:6px;flex:none}
+.qrbox.big{width:620px;height:620px}
+.qrbox svg{width:100%;height:100%;display:block}
+#lobbyQR .cap{font-size:26px;color:#3a4146;margin-top:28px;text-align:center;line-height:1.4}
+#lobbyInfo{position:absolute;left:860px;top:190px;width:960px;height:840px;padding:44px 48px}
+.roomcode .l{font-size:18px;letter-spacing:4px;color:#aab1b6;font-weight:600}
+.roomcode .c{font-family:"Courier New",monospace;font-weight:700;font-size:136px;letter-spacing:26px;color:#f4f2ed;line-height:1.05}
+.lbh{font-family:Georgia,serif;font-weight:400;font-size:40px;color:#f4f2ed}
+.slots{display:grid;grid-template-columns:1fr;gap:14px;margin-top:24px}
+.slot{height:92px;border-radius:12px;padding:0 22px;display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-left:10px solid var(--tc)}
+.slot .sn{font-size:27px;font-weight:600;flex:1}
+.slot .ss{font-size:21px;color:#8b9196}
+.slot.ok .ss{color:#bfe0c8;font-weight:600}
+#lobbyInfo .go{position:absolute;left:48px;right:48px;bottom:44px;display:flex}
+#lobbyInfo .go .btn{flex:1;height:90px;font-size:30px}
+.qrov{width:1300px;display:flex;gap:48px;align-items:flex-start}
+.qrov .qrbox{width:480px;height:480px}
+.qrov .qri{flex:1}
+.qrov .roomcode .c{font-size:104px;letter-spacing:20px}
+.qrov .slot{height:70px}.qrov .slot .sn{font-size:23px}
+.hyst{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(180deg,#23292e,#171b1e);border:1px dashed rgba(255,255,255,.18);font-size:26px;color:#aab1b6}
+.hyst svg{width:40px;height:40px;stroke:#9ea6ab;stroke-width:1.6;fill:none}
+.tz.nojk .jkrow{display:none}
+
+/* ---------- Smartphone ---------- */
+#phone{display:none}
+body.phone #stage{display:none}
+body.phone #phone{display:flex;flex-direction:column;position:fixed;inset:0;overflow-y:auto;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+#phMain{flex:1;display:flex;flex-direction:column}
+.ph-bar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin-bottom:14px}
+.ph-bar .sw{width:10px;align-self:stretch;border-radius:4px;background:var(--tc)}
+.ph-bt{flex:1;min-width:0}
+.ph-bar .nm{font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-bar .rd{font-size:14px;color:#aab1b6}
+.ph-bar .tm{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;min-width:54px;text-align:right}
+.ph-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.ph-main.play{justify-content:flex-start}
+.ph-card{padding:32px 22px;text-align:center;border-radius:16px}
+.ph-card h2{font-family:Georgia,serif;font-weight:400;font-size:34px;margin:6px 0 10px;color:#f4f2ed}
+.ph-card p{font-size:19px;color:#c9cdd0;line-height:1.45}
+.ph-ic{width:74px;height:74px;stroke:#bfe0c8;stroke-width:1.6;fill:none}
+.ph-big{font-size:84px;font-weight:700;line-height:1}
+.ph-input{font-family:"Courier New",monospace;font-weight:700;font-size:44px;letter-spacing:10px;text-transform:uppercase;text-align:center;width:100%;height:84px;
+  border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:#fff;margin:12px 0 14px;outline:none;-webkit-user-select:text;user-select:text}
+.ph-go{width:100%;height:76px;font-size:25px}
+.ph-teams{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.ph-teams button{height:78px;border-radius:12px;padding:0 20px;text-align:left;font-size:25px;font-weight:600;color:#f2f3f3;
+  background:linear-gradient(180deg,#46505a,#30373e);border:1px solid rgba(255,255,255,.12);border-left:14px solid var(--tc)}
+.ph-tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:260px;max-height:56vh}
+.ph-tile{border-radius:16px;font-size:clamp(56px,20vw,110px);font-weight:700;color:#22282c;
+  background:linear-gradient(180deg,#efece5,#cfcbc1);box-shadow:0 1px 0 #fff inset,0 -4px 0 rgba(0,0,0,.18) inset,0 10px 20px rgba(0,0,0,.45)}
+.ph-tile.sel{background:linear-gradient(180deg,#e5f0e8,#b5d0bd);box-shadow:0 0 0 5px #9fc2ad,0 10px 20px rgba(0,0,0,.45)}
+.ph-tile.gone{opacity:.15;pointer-events:none;background:#6d7174}
+.ph-tile.press{transform:scale(.96)}
+.ph-jk{display:flex;gap:12px}
+.ph-jk button{flex:1;height:64px;border-radius:12px;font-size:17px;color:#e6e9ea;background:linear-gradient(180deg,#46505a,#30373e);
+  border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;gap:8px}
+.ph-jk button b{font-size:23px}
+.ph-jk button.used{opacity:.25;pointer-events:none;text-decoration:line-through}
+.ph-jk button.active{background:linear-gradient(180deg,#a68548,#77602f);color:#fff}
+.ph-res{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:14px;text-align:left}
+.ph-letter{width:110px;height:110px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:70px;font-weight:700;color:#22282c;background:linear-gradient(180deg,#efece5,#cfcbc1)}
+.ph-letter.none{background:#555a5e;color:#aaa}
+.ph-pts{font-size:54px;font-weight:700;margin-top:6px}
+.ph-pts.pos{color:#bfe0c8}.ph-pts.neg{color:#eaa596}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="shade"></div>
+
+<div id="stage">
+
+  <!-- START -->
+  <section id="scr-start" class="screen active">
+    <div class="kicker">BERUFSBEZOGENE KOMMUNIKATION</div>
+    <h1>Der Posteingang</h1>
+    <h2>Krisen, Klartext &amp; Tonfall</h2>
+    <div class="stack">
+      <div class="sheet paper s1"></div>
+      <div class="sheet paper s2"></div>
+      <div class="sheet paper s3 rules">
+        <div class="clip"></div>
+        <div class="stamp">EINGANG<br>17. DEZ. 2026</div>
+        <h3>So wird gespielt</h3>
+        <ol>
+          <li>Ein Fall erscheint an der Tafel.</li>
+          <li id="rule2">Jedes Team tippt an der Tafel <b>A, B, C oder D</b> – die Wahl erscheint verdeckt als „Eingeloggt“.</li>
+          <li>Aufgedeckt wird, wenn alle eingeloggt sind oder die Zeit abläuft.</li>
+          <li><b>3 Punkte</b> für die professionellste Antwort, <b>+1</b> für Tempo.<br>Joker: <b>50 : 50</b> und <b>×2</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="setup" class="glass">
+      <h3>Neues Spiel</h3>
+      <div class="lbl">Anzahl Teams</div>
+      <div class="seg" id="segTeams"><button data-v="3">3 Teams</button><button data-v="4">4 Teams</button></div>
+      <div class="go">
+        <button class="btn" id="btnFull">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
+        <button class="btn primary" id="btnStart">Spiel starten</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="scr-lobby" class="screen">
+    <h1>Smartphones verbinden</h1>
+    <div id="lobbyQR" class="paper"></div>
+    <div id="lobbyInfo" class="glass"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="scr-game" class="screen">
+    <div id="hdr" class="glass">
+      <div class="brand"><small>BERUFSBEZOGENE KOMMUNIKATION</small><b>Der Posteingang</b><button class="qrbtn" id="btnQR">QR</button></div>
+      <div class="rnd"><div class="r1">RUNDE</div><div class="r2" id="rNum">1 <span>/ 15</span></div><div class="r3" id="rSub"></div></div>
+      <div class="baro">
+        <div class="bt">STIMMUNGS-BAROMETER <b id="moodLbl">Angespannt</b></div>
+        <div class="track"><div class="needle" id="needle"></div></div>
+        <div class="bl"><span>Sachlich</span><span>Angespannt</span><span>Gereizt</span><span>Eskalation</span></div>
+      </div>
+      <div class="ctrl">
+        <button class="btn small" id="btnPause">Pause</button>
+        <button class="btn small primary" id="btnMain">Aufdecken</button>
+        <button class="btn small" id="btnMenu" aria-label="Menü">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+      <div class="timer" id="timer">
+        <div class="face"></div>
+        <svg viewBox="0 0 108 108"><circle class="trk" cx="54" cy="54" r="46"/><circle class="tprog" id="tprog" cx="54" cy="54" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg>
+        <div class="tnum" id="tnum">75</div>
+      </div>
+    </div>
+    <div id="case" class="paper"></div>
+    <div id="opts" class="glass"></div>
+    <div id="teams"></div>
+  </section>
+
+  <!-- END -->
+  <section id="scr-end" class="screen">
+    <h1>Gesamtergebnis</h1>
+    <div class="sub" id="endSub"></div>
+    <div id="podium"></div>
+    <div id="fourth"></div>
+    <div id="stats" class="glass"></div>
+    <div id="rstats" class="glass"></div>
+  </section>
+
+  <div id="overlay"></div>
+</div>
+
+<div id="phone"><div id="phMain"></div></div>
+
+<script>
+"use strict";
+/* =========================================================
+   FALLDATEN
+   q: best = professionellste Antwort, ok = vertretbar,
+      weak = schwach, esk = eskalierend / unprofessionell
+   ========================================================= */
+const CASES = [
+{
+  id:"kraemer", compact:true, cat:"Deeskalation am Telefon",
+  card:{type:"call", head:"Bürgertelefon · Wohngeldstelle", live:"Laufendes Gespräch",
+    person:{name:"Herr Krämer", role:"Antragsteller Wohngeld", mono:"HK"},
+    lines:[
+      {w:"sys", t:"Dienstag, 10:42 Uhr. Der Anrufer ist hörbar aufgebracht."},
+      {w:"them", t:"„Ich rufe jetzt zum dritten Mal an! Seit neun Wochen liegt mein Wohngeldantrag bei Ihnen, und keiner kümmert sich. Wissen Sie eigentlich, wie das ist, wenn man nicht weiß, wie man die Miete zahlen soll?“"}
+    ]},
+  stages:[
+  { prompt:"Wie steigen Sie ins Gespräch ein?",
+    options:[
+      {t:"„Herr Krämer, wenn Sie in diesem Ton mit mir reden, kann ich Ihnen nicht helfen.“", q:"esk", fb:"Setzt sofort eine Grenze, bevor sich der Anrufer gehört fühlt – das wirkt wie ein Gegenangriff."},
+      {t:"„Neun Wochen ohne Nachricht – ich verstehe, dass Sie verärgert sind. Ich rufe Ihren Vorgang jetzt auf und sage Ihnen genau, wo er steht. Nennen Sie mir bitte Ihr Aktenzeichen?“", q:"best", fb:"Würdigt das Gefühl ohne Schuldzuweisung und lenkt sofort auf eine konkrete, überprüfbare Handlung."},
+      {t:"„Keine Sorge, ich sorge dafür, dass Ihr Antrag heute noch bewilligt wird.“", q:"weak", fb:"Beruhigt kurzfristig, ist aber ein leeres Versprechen – die Entscheidung liegt nicht bei Ihnen."},
+      {t:"„Da sind Sie bei mir falsch, ich bin nur die Zentrale. Rufen Sie bitte die Sachbearbeitung an.“", q:"weak", fb:"Formal vielleicht richtig, wirkt nach drei Anrufen aber wie Abwimmeln."}
+    ],
+    why:"Erst abholen, dann handeln: Wer den Ärger anerkennt, ohne sich zu rechtfertigen, nimmt Druck heraus. Entscheidend ist der zweite Teil – ein konkreter nächster Schritt statt Beschwichtigung."
+  },
+  { reaction:{good:"„Hm … na gut. Das Aktenzeichen ist WG-2026-4471. Aber ich sag Ihnen gleich: Ich brauche das Geld bis Monatsende.“",
+              bad:"„Jetzt reicht’s aber! Ich will sofort Ihren Vorgesetzten sprechen! … WG-2026-4471, wenn Sie’s unbedingt wissen wollen. Ich brauche das Geld bis Monatsende!“"},
+    situation:"Ihr Blick in die Akte: Unterlagen vollständig, Antrag liegt zur Prüfung bei der Sachbearbeitung. Bescheid voraussichtlich in ca. 10 Werktagen.",
+    prompt:"Was sagen Sie jetzt?",
+    options:[
+      {t:"„Da kann ich Ihnen leider gar nichts Genaues sagen, das liegt nicht bei mir.“", q:"weak", fb:"Sie haben die Information – sie zurückzuhalten erzeugt neuen Frust."},
+      {t:"„Ihr Antrag ist vollständig und wird gerade geprüft. Den Bescheid erwarten wir in etwa zehn Werktagen. Ich vermerke die Dringlichkeit wegen der Miete, und die Sachbearbeitung ruft Sie bis Donnerstag zurück.“", q:"best", fb:"Fakten, realistischer Zeitrahmen und eine Zusage, die Sie selbst einhalten können."},
+      {t:"„Das wird schon klappen, machen Sie sich mal keine Sorgen.“", q:"weak", fb:"Gut gemeint, aber inhaltsleer – der Anrufer hat nichts in der Hand."},
+      {t:"„Hätten Sie die Unterlagen gleich vollständig eingereicht, wären Sie längst fertig.“", q:"esk", fb:"Schuldzuweisung (und hier sogar falsch) – garantiert die nächste Eskalationsstufe."}
+    ],
+    why:"Nach der Deeskalation braucht es Klartext: Was ist der Stand, was passiert als Nächstes, bis wann? Versprechen Sie nur, was Sie selbst steuern können – den Vermerk und den Rückruf, nicht die Bewilligung."
+  }]
+},
+{
+  id:"unklar", compact:true, cat:"Fakten statt Raterei",
+  card:{type:"mail", head:"E-Mail-Posteingang",
+    from:"Dr. Martina Hoffmann", addr:"m.hoffmann@stadt-musterstadt.de", to:"Ihnen", date:"Mo, 14.12.2026, 07:58",
+    subject:"Zahlen", body:["Bitte bis Freitag die Zahlen für die Sitzung aufbereiten.","Danke. H."],
+    note:"Hinweis: Frau Hoffmann nimmt in dieser Woche an drei Sitzungen teil."},
+  stages:[
+  { prompt:"Welche Rückfrage klärt die fehlenden Fakten – ohne vorwurfsvoll zu wirken?",
+    options:[
+      {t:"„Welche Zahlen?“", q:"weak", fb:"Inhaltlich berechtigt, wirkt in dieser Kürze aber schroff – und klärt Format und Termin nicht."},
+      {t:"„Gerne! Damit es genau passt: Geht es um den Sozialausschuss am Donnerstag? Brauchen Sie die Fallzahlen Q1–Q3 als Tabelle oder als zwei, drei Folien? Reicht Ihnen Freitag, 12 Uhr?“", q:"best", fb:"Signalisiert Bereitschaft, bietet konkrete Optionen und klärt Was, Wofür, Form und Frist in einem Zug."},
+      {t:"Keine Rückfrage – sicherheitshalber alle Statistiken des Jahres für alle drei Sitzungen vorbereiten.", q:"weak", fb:"Raterei statt Klärung: hoher Aufwand, und das Ergebnis passt womöglich trotzdem nicht."},
+      {t:"„Ihre Mail ist leider sehr unklar formuliert. So kann ich nicht sinnvoll arbeiten.“", q:"esk", fb:"Richtet den Fokus auf den Fehler der Vorgesetzten statt auf die Lösung."}
+    ],
+    why:"Gute Rückfragen sind geschlossen und lösungsorientiert: Sie bieten Optionen an, statt das Gegenüber suchen zu lassen. So wirkt die Nachfrage kompetent – nicht kritisch."
+  }]
+},
+{
+  id:"unterlagen", compact:true, cat:"Wirkungs-Check",
+  card:{type:"draft", head:"Briefentwurf · Nachforderung von Unterlagen",
+    person:{name:"An: Frau Demir", role:"Antrag auf Wohnberechtigungsschein", mono:"SD"},
+    draft:"Sehr geehrte Frau Demir,\n\nwie Ihnen sicherlich bereits bekannt sein dürfte, bitten wir Sie höflichst, die noch ausstehenden Unterlagen nunmehr zeitnah nachzureichen.\n\nMit freundlichen Grüßen",
+    note:"Aktenlage: Es fehlen die Gehaltsnachweise für Oktober und November 2026."},
+  stages:[
+  { prompt:"Der Satz klingt höflich – wie kommt er an? Welche Alternative ist am klarsten?",
+    options:[
+      {t:"„Leider haben Sie die Unterlagen immer noch nicht eingereicht. Bitte holen Sie dies umgehend nach.“", q:"weak", fb:"„Immer noch“ und „umgehend“ klingen nach Vorwurf – und welche Unterlagen gemeint sind, bleibt offen."},
+      {t:"„Bitte senden Sie uns bis zum 15. Januar 2027 noch Ihre Gehaltsnachweise für Oktober und November. Dann können wir Ihren Antrag direkt weiterbearbeiten.“", q:"best", fb:"Konkret (was, bis wann), freundlich und mit erkennbarem Nutzen für die Empfängerin."},
+      {t:"„Es wird darauf hingewiesen, dass bei fehlender Mitwirkung eine Ablehnung des Antrags erfolgen kann.“", q:"weak", fb:"Bürokratisch und drohend – als erster Hinweis unverhältnismäßig; Was und Bis-wann fehlen wieder."},
+      {t:"„Wie bereits mehrfach erwähnt, fehlen noch Unterlagen.“", q:"esk", fb:"Klassisch passiv-aggressiv: „wie bereits mehrfach“ unterstellt Nachlässigkeit."}
+    ],
+    why:"„Sicherlich bereits bekannt“ unterstellt Wissen, „höflichst“ und „nunmehr zeitnah“ wirken steif und unklar. Klarheit ist die höflichste Form: konkrete Unterlagen, konkretes Datum, erkennbarer Nutzen."
+  }]
+},
+{
+  id:"pingpong", compact:true, cat:"Kanal-Wechsel",
+  card:{type:"mail", head:"E-Mail-Posteingang · Verlauf (14)",
+    from:"Tobias Yilmaz (IT-Service)", addr:"t.yilmaz@stadt-musterstadt.de", to:"Ihnen", date:"Mi, 16.12.2026, 16:51",
+    subject:"AW: AW: AW: AW: Zugriff Fachverfahren – Rechte für neue Kollegin",
+    body:["Wie bereits dreimal geschrieben: Ohne das unterschriebene Formular B7 kann ich keine Rechte vergeben. Was Sie geschickt haben, ist B5.","Gruß, T. Yilmaz"],
+    note:"Dies ist Mail Nr. 14 in diesem Verlauf. Die neue Kollegin sitzt seit drei Tagen ohne Zugriff da."},
+  stages:[
+  { prompt:"Die Mail-Schleife ist festgefahren. Wie geht es am besten weiter?",
+    options:[
+      {t:"Eine ausführliche Mail mit allen bisherigen Punkten als Liste – und die Abteilungsleitung in CC.", q:"esk", fb:"CC an die Leitung wirkt als Druckmittel und verhärtet die Fronten; noch mehr Text löst die Schleife nicht."},
+      {t:"Anrufen: „Hallo Herr Yilmaz, hier ist … aus dem Bürgerbüro. Ich glaube, wir drehen uns per Mail im Kreis – das liegt sicher auch an mir. Haben Sie fünf Minuten? Dann klären wir das mit dem Formular direkt, und ich fasse das Ergebnis danach kurz schriftlich zusammen.“", q:"best", fb:"Kanalwechsel mit professioneller Eröffnung: Eigenanteil anerkennen, Zeit begrenzen, schriftliche Sicherung anbieten."},
+      {t:"Antworten: „Wie Ihnen bereits mitgeteilt, habe ich das Formular längst geschickt.“", q:"esk", fb:"Spiegelt den gereizten Ton – und ist zudem falsch, es war das falsche Formular."},
+      {t:"Im Chat nur „??“ schicken und abwarten.", q:"weak", fb:"Unklar und unhöflich – die Gegenseite weiß nicht, was Sie brauchen."}
+    ],
+    why:"Spätestens ab der dritten Schleife gilt: Kanal wechseln. Ein kurzes Telefonat klärt Missverständnisse schneller, die anschließende Mail sichert das Ergebnis. Die Eröffnung entscheidet, ob das Gespräch kooperativ startet."
+  }]
+},
+{
+  id:"rueckruf", compact:true, cat:"Störfaktor · Rückruf der Leitung",
+  card:{type:"call", head:"Diensthandy · Freisprechanlage", live:"Eingehender Anruf",
+    person:{name:"Dr. Martina Hoffmann", role:"Abteilungsleitung", mono:"MH"},
+    lines:[
+      {w:"sys", t:"Ihre Abteilungsleiterin ruft aus dem Auto an – auf dem Weg zum Dezernenten."},
+      {w:"them", t:"„Ich bin in zwei Minuten beim Dezernenten. Was ist mit diesem Herrn Krämer los? Kurz bitte!“"}
+    ]},
+  stages:[
+  { short:true,
+    pre:{title:"Rückruf der Leitung", caller:"Dr. Martina Hoffmann", role:"Abteilungsleitung · Mobil", mono:"MH",
+         text:"Ihre Abteilungsleiterin ist auf dem Weg zum Dezernenten und hat von der Beschwerde von Herrn Krämer gehört. Diese Runde hat nur die halbe Bedenkzeit."},
+    prompt:"Welche Zusammenfassung ist jetzt die richtige?",
+    options:[
+      {t:"Chronologisch von vorn: erster Anruf vor neun Wochen, zweiter Anruf, dann der heutige – was er im Einzelnen gesagt hat …", q:"weak", fb:"Sachlich, aber viel zu lang – die Kernaussage kommt erst, wenn sie schon beim Dezernenten sitzt."},
+      {t:"„Kurz: Die Beschwerde ist entschärft. Antrag vollständig, Bescheid in etwa zehn Werktagen, Rückruf an Herrn Krämer bis Donnerstag zugesagt. Von Ihnen brauche ich nichts – ich melde mich, falls er sich erneut beschwert.“", q:"best", fb:"Das Wichtigste zuerst: Status, nächste Schritte und ob die Leitung handeln muss."},
+      {t:"„Alles im Griff, nichts Besonderes.“", q:"weak", fb:"Zu dünn – die Leitung kann beim Dezernenten keine Auskunft geben."},
+      {t:"„Ehrlich gesagt war das ein furchtbarer Anruf, der Mann war völlig unmöglich …“", q:"esk", fb:"Unsachlich und abwertend – und liefert keinerlei Information."}
+    ],
+    why:"Für Vorgesetzte unter Zeitdruck gilt: das Wichtigste zuerst – Ergebnis, nächste Schritte, Handlungsbedarf. Details gibt es auf Nachfrage oder später schriftlich."
+  }]
+},
+{
+  id:"datenschutz", compact:false, cat:"Schutzschild & Klartext",
+  card:{type:"call", head:"Bürgertelefon · Leistungsabteilung", live:"Laufendes Gespräch",
+    person:{name:"Herr Becker", role:"Anrufer, Identität nicht geprüft", mono:"RB"},
+    lines:[
+      {w:"them", t:"„Guten Tag, Becker hier. Meine Schwester, Lena Becker, ist doch bei Ihnen Kundin. Bezieht sie gerade Leistungen? Und können Sie mir ihre neue Adresse geben? Ist familiär – wir haben uns aus den Augen verloren.“"}
+    ]},
+  stages:[
+  { prompt:"Wie grenzen Sie sachlich, freundlich und bestimmt ab?",
+    options:[
+      {t:"„Eigentlich darf ich nichts sagen … aber ja, Ihre Schwester ist bei uns bekannt. Die Adresse kann ich Ihnen leider nicht geben.“", q:"esk", fb:"Schon die Bestätigung, dass jemand Kundin ist, ist eine unzulässige Auskunft an Dritte."},
+      {t:"„Ich verstehe, dass Ihnen das wichtig ist. Ich darf am Telefon grundsätzlich keine Auskunft zu anderen Personen geben – auch nicht, ob jemand bei uns bekannt ist. Das schützt alle Bürgerinnen und Bürger, auch Sie. Ihre Schwester kann sich jederzeit selbst bei uns melden.“", q:"best", fb:"Freundlich im Ton, eindeutig in der Sache, mit kurzer Begründung – und ohne einen Vorgang zu bestätigen."},
+      {t:"„Das geht Sie gar nichts an.“", q:"esk", fb:"In der Sache abgegrenzt, im Ton aber verletzend – provoziert Beschwerden."},
+      {t:"„Das kann ich Ihnen jetzt nicht sagen. Rufen Sie morgen noch mal an, dann ist meine Kollegin da.“", q:"weak", fb:"Verschiebt das Problem und weckt die Erwartung, dass die Kollegin Auskunft gibt."}
+    ],
+    why:"Schutzschild heißt: Die Grenze steht, der Ton bleibt freundlich. Wer die Regel kurz begründet („schützt alle“) und einen legitimen Weg aufzeigt, wird als hilfsbereit erlebt – nicht als abweisend."
+  }]
+},
+{
+  id:"sandra", compact:false, cat:"Interne Kommunikation",
+  card:{type:"chat", head:"Team-Chat · Direktnachricht",
+    person:{name:"Sandra Wolf", role:"Kollegin, Sachgebiet Statistik", mono:"SW"},
+    lines:[
+      {w:"sys", t:"Heute, 11:02 Uhr – direkt nach der Teambesprechung mit der Leitung."},
+      {w:"them", t:"Danke, dass du mich im Meeting vor allen bloßgestellt hast. Echt super."}
+    ]},
+  stages:[
+  { prompt:"Wie antworten Sie im Chat?",
+    options:[
+      {t:"„Wieso? Ich hab doch nur gesagt, was stimmt.“", q:"esk", fb:"Rechtfertigung statt Zuhören – der Konflikt wird schriftlich zementiert."},
+      {t:"„Das war nicht meine Absicht – aber offenbar ist es so angekommen, und das tut mir leid. Hast du heute 15 Minuten? Ich würde das gern persönlich mit dir klären.“", q:"best", fb:"Übernimmt Verantwortung für die Wirkung und wechselt für ein heikles Thema ins persönliche Gespräch."},
+      {t:"„Sorry, falls du das so verstanden hast.“", q:"weak", fb:"Schein-Entschuldigung: Das „falls“ schiebt die Verantwortung zurück."},
+      {t:"Erst einmal gar nicht antworten – das kühlt von allein ab.", q:"weak", fb:"Schweigen wird oft als Desinteresse gelesen; der Ärger wächst im Stillen."}
+    ],
+    why:"Bei Kränkungen zählt die Wirkung, nicht die Absicht. Wer das anerkennt und für die Klärung vom Chat ins Persönliche wechselt, verhindert, dass sich der Konflikt schriftlich hochschaukelt."
+  },
+  { reaction:{good:"„Okay. 14 Uhr in der Teeküche.“", bad:"„Schon klar. Ich sag einfach nichts mehr.“  (Status: Nicht stören)"},
+    situation:{good:"14:00 Uhr, Teeküche. Sandra sagt: „Du hast gesagt, meine Zahlen seien ‚wie immer nicht belastbar‘. Vor der Leitung.“",
+               bad:"Am nächsten Morgen treffen Sie Sandra in der Teeküche. Sie sagt kühl: „Du hast gesagt, meine Zahlen seien ‚wie immer nicht belastbar‘. Vor der Leitung.“"},
+    prompt:"Was sagen Sie im persönlichen Gespräch?",
+    options:[
+      {t:"„Aber die Zahlen waren doch fehlerhaft.“", q:"weak", fb:"Sachlich vielleicht richtig, übergeht aber den eigentlichen Punkt: die Bewertung vor anderen."},
+      {t:"„Du hast recht – das ‚wie immer‘ war unfair und gehörte nicht ins Meeting. Mir ging es nur um die Abweichung in Tabelle 2. Wollen wir die zusammen anschauen, bevor die Leitung die Zahlen bekommt?“", q:"best", fb:"Trennt Person und Sache: nimmt das Pauschalurteil zurück, benennt den konkreten Punkt, bietet Zusammenarbeit an."},
+      {t:"„Du bist aber auch empfindlich.“", q:"esk", fb:"Abwertung der Person – das Vertrauen ist damit nachhaltig beschädigt."},
+      {t:"„Lass uns das einfach vergessen.“", q:"weak", fb:"Wischt das Thema weg; die eigentliche Frage (Tabelle 2) bleibt ungeklärt."}
+    ],
+    why:"Sachkritik ja, Pauschalurteile nein: „wie immer“ macht aus einem Fehler eine Charakterfrage. Gute Klärung benennt den konkreten Punkt und lädt zur gemeinsamen Lösung ein."
+  }]
+},
+{
+  id:"frist", compact:true, cat:"Schutzschild & Klartext",
+  card:{type:"desk", head:"Persönlich · Ihr Büro, Raum 2.14", live:"Freitag, 15:40 Uhr",
+    person:{name:"Jens Kaminski", role:"Kollege aus dem Nachbarreferat", mono:"JK"},
+    lines:[
+      {w:"sys", t:"Ein Kollege steht in Ihrer Tür, Jacke schon an."},
+      {w:"them", t:"„Du, kannst du mir bis Montag früh die komplette Jahresstatistik 2026 zusammenstellen? Ist super dringend, die Leitung will das.“"},
+      {w:"sys", t:"Fakt: Die Jahresstatistik liegt bei Referat 3 (Frau Lenz). Sie haben nur die Rohdaten Ihres eigenen Bereichs."}
+    ]},
+  stages:[
+  { interrupt:{kind:"zeit", at:.32, title:"Zeitdruck",
+      text:"Herr Kaminski schaut auf die Uhr: „Ich muss gleich los – sag einfach Ja oder Nein!“ Die Restzeit wird auf 12 Sekunden gekürzt.", set:12},
+    prompt:"Wie grenzen Sie Zuständigkeit und Frist ab?",
+    options:[
+      {t:"„Klar, mach ich irgendwie.“", q:"weak", fb:"Ja sagen unter Druck: Überlastung – und am Montag womöglich ein schlechtes Ergebnis."},
+      {t:"„Bis Montag schaffe ich das nicht in guter Qualität – und die Jahresstatistik liegt bei Referat 3. Was ich anbieten kann: Ich schicke dir heute bis 16:30 Uhr die Rohdaten aus unserem Bereich. Für die Gesamtauswertung frag bitte Frau Lenz – soll ich sie in Kopie nehmen?“", q:"best", fb:"Klares Nein zur Gesamtaufgabe, klares Ja zu dem, was realistisch ist – mit Uhrzeit und Verweis auf die Zuständige."},
+      {t:"„Nicht mein Problem. Frag jemand anderen.“", q:"esk", fb:"Abgrenzung ohne Hilfestellung – wirkt unkollegial und hilft niemandem."},
+      {t:"„Ich schau mal, was sich machen lässt.“", q:"weak", fb:"Unklare Zusage: Er rechnet am Montag mit der Statistik, Sie nicht."}
+    ],
+    why:"Gute Abgrenzung hat drei Teile: ein ehrliches Nein mit Grund, ein konkretes Ja (was geht, bis wann) und den Verweis auf die Zuständigkeit. So bleibt die Beziehung intakt – und niemand wird am Montag enttäuscht."
+  }]
+},
+{
+  id:"infoabend", compact:true, cat:"Störfaktor · Neue Information",
+  card:{type:"mail", head:"E-Mail-Posteingang · Bürgeranfrage",
+    from:"Peter Albers", addr:"p.albers@posteingang-musterstadt.de", to:"buergerbuero@stadt-musterstadt.de", date:"Di, 15.12.2026, 09:12",
+    subject:"Infoabend Donnerstag – barrierefrei?",
+    body:["Guten Tag,","findet der Infoabend zur Ortsumgehung am Donnerstag um 18 Uhr wie angekündigt im Ratssaal statt? Ich sitze im Rollstuhl und bin auf den Aufzug angewiesen.","Mit freundlichen Grüßen<br>Peter Albers"]},
+  stages:[
+  { interrupt:{kind:"info", at:.30, title:"Neue Information",
+      text:"Hausmeisterei, 09:40 Uhr: Der Aufzug im Rathaus ist seit heute früh defekt. Ob der Infoabend in die barrierefreie Aula der Gesamtschule verlegt wird, entscheidet die Leitung bis morgen 10 Uhr.",
+      min:30, replace:{2:"„Danke für Ihre Nachricht. Der Aufzug im Rathaus ist leider kurzfristig defekt. Wir klären gerade einen barrierefreien Ausweichort, und ich melde mich bis morgen 12 Uhr verbindlich bei Ihnen – mit Ort und Zugang.“"}},
+    prompt:"Wie beantworten Sie die Mail?",
+    options:[
+      {t:"„Ja, der Infoabend findet am Donnerstag um 18 Uhr im Ratssaal statt. Ein Aufzug ist vorhanden.“", q:"esk", fb:"Vor der Eilmeldung naheliegend – jetzt aber falsch: Herr Albers stünde vor einem defekten Aufzug."},
+      {t:"„Bitte informieren Sie sich auf unserer Website über aktuelle Änderungen.“", q:"weak", fb:"Schiebt die Verantwortung ab, obwohl er gezielt nach Barrierefreiheit fragt."},
+      {t:"„Ich prüfe das kurz mit der Hausmeisterei und melde mich bis morgen 12 Uhr verbindlich bei Ihnen.“", q:"best", fb:"Ehrlich zum aktuellen Stand, ohne zu spekulieren – mit verbindlicher Rückmeldung und Frist."},
+      {t:"„Ja, der Infoabend findet statt. Zur Barrierefreiheit kann ich nichts sagen.“", q:"ok", fb:"Nicht falsch, aber unvollständig: Die entscheidende Frage bleibt offen, ein nächster Schritt fehlt."}
+    ],
+    why:"Neue Lage, neue Antwort: Was vor einer Minute richtig war, kann jetzt falsch sein. Professionell ist, den aktuellen Stand offen zu sagen, nicht zu spekulieren und eine verbindliche Rückmeldung mit Frist zuzusagen."
+  }]
+},
+{
+  id:"empfang", compact:true, cat:"Deeskalation am Empfang",
+  card:{type:"desk", head:"Persönlich · Bürgerbüro, Schalter 3", live:"Donnerstag, 11:20 Uhr",
+    person:{name:"Herr Brandt", role:"Wartender Bürger", mono:"TB"},
+    lines:[
+      {w:"sys", t:"Ein Mann tritt an Ihren Schalter und legt die flache Hand hart auf den Tresen. Hinter ihm wartet eine Schlange."},
+      {w:"them", t:"„Seit fünfzig Minuten sitze ich hier! Und die da drüben kommen sofort dran! Was ist das hier für ein Laden?“"}
+    ]},
+  stages:[
+  { prompt:"Ihre erste Reaktion?",
+    options:[
+      {t:"„Beruhigen Sie sich bitte, sonst muss ich den Sicherheitsdienst rufen.“", q:"esk", fb:"Drohung als Einstieg lädt die Situation weiter auf. Der Sicherheitsdienst ist das letzte, nicht das erste Mittel."},
+      {t:"„Fünfzig Minuten sind lang, das würde mich auch ärgern. Die Personen eben hatten einen festen Termin. Zeigen Sie mir kurz Ihre Wartenummer? Dann sage ich Ihnen genau, wie lange es noch dauert.“", q:"best", fb:"Anerkennung, eine sachliche Erklärung ohne Vorwurf und ein konkreter nächster Schritt."},
+      {t:"„Die anderen haben eben einen Termin gemacht. Hätten Sie auch tun können.“", q:"esk", fb:"Die Erklärung stimmt, der Nachsatz ist ein Vorwurf – Öl ins Feuer."},
+      {t:"„Da kann ich nichts machen, ich bin nur für die Anmeldung zuständig.“", q:"weak", fb:"Ohnmachtsbotschaft: Der Bürger fühlt sich abgewimmelt."}
+    ],
+    why:"Am Schalter wirkt alles doppelt – auch auf die Wartenden. Ruhe, Anerkennung und eine sachliche Erklärung ohne Belehrung holen das Gegenüber ab."
+  },
+  { reaction:{good:"„Hier. B-117. Ich muss um zwölf bei der Arbeit sein!“", bad:"„Ach, jetzt bin ich auch noch schuld?! … B-117. Ich muss um zwölf bei der Arbeit sein!“"},
+    situation:"Ihr Blick ins System: Vor B-117 sind noch vier Personen, Wartezeit ca. 25 Minuten. Morgen ist um 7:30 Uhr ein Termin frei.",
+    prompt:"Wie steuern Sie nach?",
+    options:[
+      {t:"„Dann müssen Sie eben ein anderes Mal wiederkommen.“", q:"weak", fb:"Ohne Angebot – die fünfzig Minuten wären umsonst gewesen."},
+      {t:"„Vor Ihnen sind noch vier Personen, das dauert etwa 25 Minuten – für zwölf Uhr wird das knapp. Zwei Möglichkeiten: Sie warten, oder ich gebe Ihnen jetzt einen festen Termin morgen um 7:30 Uhr, vor Ihrer Arbeit. Was ist Ihnen lieber?“", q:"best", fb:"Transparente Fakten, zwei echte Optionen – und die Entscheidung bleibt beim Bürger."},
+      {t:"„Ich ziehe Sie einfach vor – aber sagen Sie es bitte niemandem.“", q:"esk", fb:"Unfair gegenüber den anderen Wartenden und angreifbar – die nächste Beschwerde ist programmiert."},
+      {t:"„Ich kann Ihnen leider gar nichts versprechen.“", q:"weak", fb:"Ehrlich, aber ohne Information und ohne Alternative."}
+    ],
+    why:"Wahlmöglichkeiten geben Kontrolle zurück – und Kontrolle ist das stärkste Mittel gegen Ärger. Wichtig: nur Optionen anbieten, die es wirklich gibt."
+  }]
+},
+{
+  id:"vermerk", compact:false, cat:"Aktenvermerk",
+  card:{type:"memo", head:"Akte · Aktenvermerk anlegen",
+    person:{name:"Vorgang: Herr Brandt", role:"Bürgerbüro, Schalter 3", mono:"AV"},
+    text:"Sie haben das Gespräch mit Herrn Brandt am Schalter beendet (17.12.2026, ca. 11:20–11:28 Uhr). Er hat den Termin am 18.12. um 7:30 Uhr angenommen. Was gehört in die Akte?"},
+  stages:[
+  { prompt:"Welcher Aktenvermerk ist sachlich, vollständig und knapp?",
+    options:[
+      {t:"„Bürger war extrem unverschämt, hat am Schalter herumgebrüllt und auf den Tresen geschlagen. Ging gar nicht.“", q:"esk", fb:"Wertend und emotional – gehört so nicht in eine Akte, die auch der Bürger einsehen kann."},
+      {t:"„17.12., 11:20–11:28 Uhr, Schalter 3: Herr Brandt beanstandete die Wartezeit (ca. 50 Min.). Anfangs erregt, nach Sachinformation ruhig. Ergebnis: Termin am 18.12., 7:30 Uhr vergeben. Kein weiterer Handlungsbedarf.“", q:"best", fb:"Wer, wann, was, Ergebnis, nächster Schritt – nachvollziehbar und neutral beschrieben."},
+      {t:"„Gespräch mit Hr. Brandt. Alles geklärt.“", q:"weak", fb:"Zu knapp: Später kann niemand nachvollziehen, was geklärt wurde."},
+      {t:"Ein wörtliches Gesprächsprotokoll über eine ganze Seite, mit allen Äußerungen.", q:"ok", fb:"Vollständig, aber unverhältnismäßig aufwendig – die Kerninformation geht unter."}
+    ],
+    why:"Ein Aktenvermerk dokumentiert – er bewertet nicht. Gute Vermerke beschreiben Verhalten statt Charakter („anfangs erregt“ statt „unverschämt“) und halten Ergebnis und nächste Schritte fest."
+  }]
+},
+{
+  id:"kueche", compact:false, cat:"Wirkungs-Check",
+  card:{type:"mail", head:"E-Mail · Entwurf (noch nicht gesendet)",
+    from:"Ihnen (Entwurf)", addr:"", to:"Verteiler Abteilung 2", date:"Do, 17.12.2026, 08:05",
+    subject:"Kleine Erinnerung :)",
+    body:["Liebe Kolleginnen und Kollegen,","ich möchte nur noch einmal ganz freundlich daran erinnern, dass die Teeküche nicht von allein sauber wird. Manche scheinen das ja offenbar zu glauben. :)","Viele Grüße"]},
+  stages:[
+  { prompt:"Die Mail klingt „nett“ – wie kommt sie an? Welche Version ist besser?",
+    options:[
+      {t:"So lassen und noch „Danke!!!“ anhängen.", q:"esk", fb:"Die Ausrufezeichen verstärken den passiv-aggressiven Unterton noch."},
+      {t:"„Liebe Kolleginnen und Kollegen, ab Montag hängt in der Teeküche ein Spülplan – jede Woche ist ein Büro dran. Wir starten mit Raum 2.14. Danke fürs Mitmachen!“", q:"best", fb:"Lösung statt Vorwurf: klare Regel, klarer Start, wertschätzender Abschluss."},
+      {t:"„An die Verantwortlichen: Das ist das letzte Mal, dass ich das sage.“", q:"esk", fb:"Offene Drohung an unbestimmte Adressaten – trifft alle und ändert nichts."},
+      {t:"„Bitte achtet alle ein bisschen mehr auf Sauberkeit.“", q:"ok", fb:"Freundlich, aber vage – was genau soll sich ändern?"}
+    ],
+    why:"„Manche scheinen das ja offenbar zu glauben“ plus Smiley ist klassisch passiv-aggressiv: ein Vorwurf mit Lächeln. Wirksamer ist eine konkrete, faire Regelung – sachlich angekündigt."
+  }]
+}
+];
+
+/* =========================================================
+   KONSTANTEN & HILFSFUNKTIONEN
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const L = ["A","B","C","D"];
+const TEAM_COLORS = ["#3f6f7d","#8a4b48","#6b7a45","#9a7838"];
+const DEFAULT_NAMES = ["Bürgerbüro","Personalamt","Ordnungsamt","Kämmerei"];
+const Q = {
+  best:{label:"Professionell", pts:3,  mood:-10, rank:3},
+  ok:  {label:"Vertretbar",    pts:1,  mood:-3,  rank:2},
+  weak:{label:"Schwach",       pts:0,  mood:6,   rank:1},
+  esk: {label:"Eskalierend",   pts:-1, mood:12,  rank:0},
+  none:{label:"Keine Antwort", pts:0,  mood:8,   rank:-1}
+};
+const ICON = {
+  mail:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  call:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  chat:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  desk:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+  memo:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>',
+  draft:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>'
+};
+const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+function fmt(n){ return n<0?"−"+Math.abs(n):String(n); }
+function moodLabel(m){ return m<25?"Sachlich & ruhig":m<50?"Angespannt":m<75?"Gereizt":"Eskalation"; }
+function shade(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
+function fit(el,max,min){ let s=max; el.style.fontSize=s+"px"; let guard=60;
+  while(el.scrollHeight>el.clientHeight+1 && s>min && guard--){ s-=1; el.style.fontSize=s+"px"; } }
+
+/* Multitouch-fähiges Antippen: jedes Element verfolgt seinen eigenen Pointer */
+function tap(el,fn){
+  el.addEventListener("pointerdown",e=>{ el._pid=e.pointerId; el.classList.add("press"); });
+  const end=e=>{ if(el._pid===e.pointerId){ el._pid=null; el.classList.remove("press"); if(e.type==="pointerup") fn(e); } };
+  el.addEventListener("pointerup",end);
+  el.addEventListener("pointercancel",end);
+  el.addEventListener("pointerleave",e=>{ if(el._pid===e.pointerId && e.pointerType==="mouse"){ el._pid=null; el.classList.remove("press"); } });
+}
+
+/* =========================================================
+   STAGE-SKALIERUNG (16:9 fest, passt sich jedem Display an)
+   ========================================================= */
+function scaleStage(){
+  const s=Math.min(innerWidth/1920, innerHeight/1080);
+  $("#stage").style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+
+/* =========================================================
+   HINTERGRUND: prozedural gerenderte Büroszene (Tiefenschärfe per CSS)
+   ========================================================= */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function drawBG(){
+  const c=$("#bg"), dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const W=c.width=Math.round((innerWidth+40)*dpr), H=c.height=Math.round((innerHeight+40)*dpr);
+  const x=c.getContext("2d"), R=rng(11);
+  let g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#6e6a62"); g.addColorStop(.55,"#4b4842"); g.addColorStop(1,"#2a2825");
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  // Wandstruktur
+  for(let i=0;i<500;i++){ x.fillStyle=`rgba(${R()<.5?255:0},${R()<.5?255:0},${R()<.5?255:0},0.015)`; x.fillRect(R()*W,R()*H*.7,R()*80*dpr,R()*80*dpr); }
+  // Fenster
+  const wx=W*.53, wy=H*.05, ww=W*.43, wh=H*.55;
+  g=x.createLinearGradient(wx,wy,wx,wy+wh); g.addColorStop(0,"#eef2f3"); g.addColorStop(.55,"#cfd8da"); g.addColorStop(1,"#a9b4b4");
+  x.fillStyle=g; x.fillRect(wx,wy,ww,wh);
+  x.fillStyle="rgba(150,152,148,.45)"; x.fillRect(wx+ww*.08,wy+wh*.32,ww*.26,wh*.68);
+  x.fillStyle="rgba(170,170,165,.35)"; x.fillRect(wx+ww*.6,wy+wh*.42,ww*.3,wh*.58);
+  for(let i=0;i<45;i++){ x.fillStyle=`rgba(${70+R()*40|0},${90+R()*40|0},${78+R()*30|0},${.10+R()*.15})`;
+    x.beginPath(); x.ellipse(wx+R()*ww, wy+wh*(.5+R()*.55), (40+R()*120)*dpr,(30+R()*80)*dpr,0,0,7); x.fill(); }
+  // Jalousie (obere zwei Drittel)
+  const slat=Math.max(7,H*.017);
+  for(let y=wy;y<wy+wh*.6;y+=slat){
+    g=x.createLinearGradient(0,y,0,y+slat*.7); g.addColorStop(0,"rgba(236,233,226,.9)"); g.addColorStop(1,"rgba(196,192,184,.9)");
+    x.fillStyle=g; x.fillRect(wx,y,ww,slat*.7); x.fillStyle="rgba(0,0,0,.16)"; x.fillRect(wx,y+slat*.7,ww,slat*.08); }
+  x.fillStyle="rgba(190,186,178,.95)"; x.fillRect(wx,wy+wh*.6,ww,slat*.9);
+  // Fensterrahmen
+  x.fillStyle="#3b3e40"; const f=W*.006;
+  x.fillRect(wx-f,wy-f,ww+2*f,f*1.6); x.fillRect(wx-f,wy+wh-f*.6,ww+2*f,f*1.8);
+  x.fillRect(wx-f,wy,f*1.6,wh); x.fillRect(wx+ww-f*.6,wy,f*1.6,wh); x.fillRect(wx+ww/2-f*.6,wy,f*1.2,wh);
+  // Lichtfall
+  g=x.createRadialGradient(wx+ww*.45,wy+wh*.8,10,wx+ww*.45,wy+wh*.8,W*.65);
+  g.addColorStop(0,"rgba(255,246,226,.26)"); g.addColorStop(1,"rgba(255,246,226,0)"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  // Aktenregal mit Ordnern
+  const sx=W*.03, sy=H*.1, sw=W*.42, sh=H*.52, cols=["#2f4a5a","#6b2f2f","#4b5a3a","#8a7a5a","#3c3c44","#7a6a4a","#5a6a72","#2d3a46"];
+  x.fillStyle="rgba(28,24,20,.55)"; x.fillRect(sx-8*dpr,sy-8*dpr,sw+16*dpr,sh+16*dpr);
+  for(let row=0;row<2;row++){
+    const by=sy+sh*(row+1)/2; let bx=sx+6*dpr;
+    while(bx<sx+sw-30*dpr){
+      const bw=W*(.016+R()*.01), bh=sh*.44*(.86+R()*.13), col=cols[(R()*cols.length)|0];
+      g=x.createLinearGradient(bx,0,bx+bw,0); g.addColorStop(0,col); g.addColorStop(.5,shadeHex(col,20)); g.addColorStop(1,shadeHex(col,-25));
+      x.fillStyle=g; x.fillRect(bx,by-bh,bw,bh);
+      x.fillStyle="rgba(240,236,226,.85)"; x.fillRect(bx+bw*.18,by-bh*.86,bw*.64,bh*.22);
+      x.fillStyle="rgba(0,0,0,.45)"; x.beginPath(); x.arc(bx+bw/2,by-bh*.32,bw*.18,0,7); x.fill();
+      bx+=bw+1.5*dpr; if(R()<.06) bx+=bw*1.5;
+    }
+    g=x.createLinearGradient(0,by,0,by+12*dpr); g.addColorStop(0,"#6b5340"); g.addColorStop(1,"#3b2c20");
+    x.fillStyle=g; x.fillRect(sx-8*dpr,by,sw+16*dpr,12*dpr);
+  }
+  // Schatten über der Schreibtischkante
+  const dy=H*.71;
+  g=x.createLinearGradient(0,dy-H*.06,0,dy); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.35)");
+  x.fillStyle=g; x.fillRect(0,dy-H*.06,W,H*.06);
+  // Schreibtisch (Holz)
+  g=x.createLinearGradient(0,dy,0,H); g.addColorStop(0,"#80603f"); g.addColorStop(.4,"#5f4329"); g.addColorStop(1,"#352418");
+  x.fillStyle=g; x.fillRect(0,dy,W,H-dy);
+  for(let i=0;i<300;i++){
+    const y0=dy+R()*(H-dy); x.strokeStyle=`rgba(${35+R()*30|0},${20+R()*18|0},10,${.05+R()*.14})`;
+    x.lineWidth=(.5+R()*2)*dpr; x.beginPath(); const amp=(2+R()*6)*dpr, fr=(.0015+R()*.005)/dpr, ph=R()*6;
+    for(let xx=0;xx<=W;xx+=10){ const yy=y0+Math.sin(xx*fr+ph)*amp+Math.sin(xx*fr*3.3+ph*2)*amp*.3; xx?x.lineTo(xx,yy):x.moveTo(xx,yy); } x.stroke();
+  }
+  x.fillStyle="rgba(255,226,190,.18)"; x.fillRect(0,dy,W,2*dpr);
+  // Papierstapel
+  x.save(); x.translate(W*.1,H*.8); x.rotate(-.07);
+  for(let k=6;k>=0;k--){ x.fillStyle=k?`rgba(${225-k*6},${221-k*6},${212-k*6},1)`:"#efebe3"; x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=10*dpr;
+    x.fillRect(k*1.5*dpr,-k*3*dpr,W*.17,H*.11); }
+  x.shadowBlur=0; x.fillStyle="rgba(60,60,60,.25)"; for(let l=0;l<7;l++) x.fillRect(W*.015,H*.018+l*H*.011,W*.12*(l%3?1:.7),2*dpr);
+  x.restore();
+  // Tasse
+  const mx=W*.86, my=H*.83, mw=W*.045, mh=H*.1;
+  x.fillStyle="rgba(0,0,0,.35)"; x.beginPath(); x.ellipse(mx,my+mh,mw*.75,mh*.14,0,0,7); x.fill();
+  g=x.createLinearGradient(mx-mw/2,0,mx+mw/2,0); g.addColorStop(0,"#b9b4aa"); g.addColorStop(.35,"#ece8e0"); g.addColorStop(1,"#8f8a82");
+  x.fillStyle=g; x.fillRect(mx-mw/2,my,mw,mh); x.beginPath(); x.ellipse(mx,my+mh,mw/2,mh*.1,0,0,Math.PI); x.fill();
+  x.fillStyle="#d8d4cc"; x.beginPath(); x.ellipse(mx,my,mw/2,mh*.1,0,0,7); x.fill();
+  x.fillStyle="#3a261a"; x.beginPath(); x.ellipse(mx,my+2*dpr,mw*.42,mh*.07,0,0,7); x.fill();
+  x.strokeStyle="#c7c2b9"; x.lineWidth=7*dpr; x.beginPath(); x.ellipse(mx+mw/2,my+mh*.45,mw*.22,mh*.22,0,-1.4,1.4); x.stroke();
+  // Tastatur
+  x.save(); x.translate(W*.42,H*.9); x.fillStyle="#26292b"; x.shadowColor="rgba(0,0,0,.5)"; x.shadowBlur=14*dpr;
+  x.fillRect(0,0,W*.2,H*.06); x.shadowBlur=0; x.fillStyle="#3a3e41";
+  for(let r=0;r<4;r++) for(let k=0;k<18;k++) x.fillRect(W*.004+k*W*.0108,H*.005+r*H*.0135,W*.009,H*.011);
+  x.restore();
+  // Vignette
+  g=x.createRadialGradient(W/2,H*.45,H*.25,W/2,H*.5,W*.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.6)");
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  // Filmkorn
+  const t=document.createElement("canvas"); t.width=t.height=192; const tx=t.getContext("2d"), id=tx.createImageData(192,192);
+  for(let i=0;i<id.data.length;i+=4){ const v=R()*255|0; id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=14; }
+  tx.putImageData(id,0,0); x.fillStyle=x.createPattern(t,"repeat"); x.fillRect(0,0,W,H);
+}
+function shadeHex(hex,amt){ const n=parseInt(hex.slice(1),16); const cl=v=>Math.max(0,Math.min(255,v));
+  return `rgb(${cl((n>>16)+amt)},${cl(((n>>8)&255)+amt)},${cl((n&255)+amt)})`; }
+
+/* =========================================================
+   STARTMENÜ
+   ========================================================= */
+const settings={teams:4, names:DEFAULT_NAMES.slice(), time:75, scope:"full"};
+function renderSetup(){
+  document.querySelectorAll("#segTeams button").forEach(b=>b.classList.toggle("on",+b.dataset.v===settings.teams));
+}
+function initSetup(){
+  document.querySelectorAll("#segTeams button").forEach(b=>tap(b,()=>{settings.teams=+b.dataset.v;renderSetup();}));
+  tap($("#btnStart"),()=>{ if(hybrid()) show("lobby"); else newGame(); });
+  tap($("#btnFull"),()=>{ const d=document.documentElement;
+    if(!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d); }
+    else { (document.exitFullscreen||document.webkitExitFullscreen).call(document); } });
+  renderSetup();
+}
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="scr-"+id));
+  $("#btnQR").classList.toggle("on",hybrid());
+  if(id==="lobby") renderLobby();
+  HY.lastAll=null; syncNow(); }
+
+/* =========================================================
+   SPIELZUSTAND
+   ========================================================= */
+let S=null;
+function newGame(){
+  const list = settings.scope==="full" ? CASES : CASES.filter(c=>c.compact);
+  const rounds=[]; list.forEach(c=>c.stages.forEach((st,si)=>rounds.push({c,si})));
+  S={
+    teams: settings.names.slice(0,settings.teams).map((n,i)=>({
+      name:(n||"").trim()||("Team "+(i+1)), color:TEAM_COLORS[i], score:0, fifty:true, dbl:true,
+      st:{best:0,ok:0,weak:0,esk:0,none:0,bonus:0,times:[],jokers:0}})),
+    rounds, r:-1, mood:45, moodStart:45, rstats:[], branch:{}
+  };
+  $("#teams").style.gridTemplateColumns=`repeat(${S.teams.length},1fr)`;
+  show("game"); closeOverlay(); nextRound();
+}
+const curR = ()=>S.rounds[S.r];
+const curSt= ()=>curR().c.stages[curR().si];
+
+function nextRound(){
+  S.r++;
+  if(S.r>=S.rounds.length){ endGame(); return; }
+  const st=curSt();
+  let total = st.short ? Math.max(25,Math.round(settings.time/2)) : settings.time;
+  S.cur={ picks:S.teams.map(()=>({opt:null,remain:0,elim:[],dbl:false})), total, remain:total, fastLine:total*.5,
+    running:false, phase:"play", intFired:false, addendum:null, replaced:{}, results:null, bonus:S.teams.map(()=>false),
+    showCase:false, revealTimer:null };
+  renderAll();
+  const R=curR();
+  if(R.si>0) showReaction(()=>startTimer());
+  else if(st.pre) showPre(st.pre,()=>startTimer());
+  else startTimer();
+}
+function startTimer(){ closeOverlay(); S.cur.running=true; renderTeams(); renderControls(); }
+
+/* ---------- Timer ---------- */
+let lastT=performance.now();
+setInterval(()=>{
+  const now=performance.now(), dt=(now-lastT)/1000; lastT=now;
+  if(!S||!S.cur||!S.cur.running||S.cur.phase!=="play") return;
+  const c=S.cur, st=curSt();
+  c.remain=Math.max(0,c.remain-dt);
+  if(st.interrupt && !c.intFired && (c.total-c.remain)>=st.interrupt.at*c.total){ fireInterrupt(); return; }
+  if(c.remain<=0){ reveal(); return; }
+  renderTimer();
+},100);
+
+/* ---------- Eingaben ---------- */
+function choose(ti,k){
+  const c=S.cur; if(!c||c.phase!=="play"||!c.running) return;
+  const p=c.picks[ti]; if(p.opt!==null||p.elim.includes(k)) return;
+  p.opt=k; p.remain=c.remain; renderTeams(); checkAll();
+}
+function unlock(ti){ const c=S.cur; if(c.phase!=="play"||!c.running) return; c.picks[ti].opt=null; renderTeams(); }
+function useFifty(ti){
+  const c=S.cur, t=S.teams[ti], p=c.picks[ti];
+  if(c.phase!=="play"||!c.running||!t.fifty||p.opt!==null) return;
+  const opts=curSt().options;
+  const idx=[0,1,2,3].filter(i=>opts[i].q!=="best").sort((a,b)=>(Q[opts[a].q].rank-Q[opts[b].q].rank)||(Math.random()-.5));
+  p.elim=idx.slice(0,2); t.fifty=false; t.st.jokers++; renderTeams();
+}
+function useDouble(ti){
+  const c=S.cur, t=S.teams[ti], p=c.picks[ti];
+  if(c.phase!=="play"||!c.running||p.opt!==null) return;
+  if(p.dbl){ p.dbl=false; t.dbl=true; t.st.jokers--; }
+  else if(t.dbl){ p.dbl=true; t.dbl=false; t.st.jokers++; }
+  renderTeams();
+}
+function checkAll(){
+  const c=S.cur; if(c.picks.some(p=>p.opt===null)) return;
+  const st=curSt();
+  if(st.interrupt && st.interrupt.kind==="info" && !c.intFired){ setTimeout(()=>{ if(S.cur===c&&c.phase==="play"&&!c.intFired&&c.running) fireInterrupt(); },700); return; }
+  clearTimeout(c.revealTimer);
+  c.revealTimer=setTimeout(()=>{ if(S.cur===c && c.phase==="play" && c.picks.every(p=>p.opt!==null)) reveal(); },900);
+}
+
+/* ---------- Störfaktor-Ereignisse ---------- */
+function fireInterrupt(){
+  const c=S.cur, it=curSt().interrupt; c.intFired=true; c.running=false;
+  const ov=$("#overlay"); ov.className="on top";
+  ov.innerHTML=`<div class="ovc glass alert"><h4><i></i>Eilmeldung · ${it.title}</h4><p>${it.text}</p>
+    ${it.kind==="info"?'<p style="margin-top:14px;color:#f0c9bf;font-size:24px">Alle Eingaben werden zurückgesetzt – bitte neu entscheiden.</p>':""}
+    <div class="acts"><button class="btn primary" id="ovOk">Verstanden – weiter</button></div><div class="bar"><div></div></div></div>`;
+  let done=false;
+  const go=()=>{ if(done) return; done=true;
+    if(it.kind==="info"){ c.epoch=(c.epoch||0)+1; c.addendum=it; if(it.replace) c.replaced=it.replace; c.picks.forEach(p=>p.opt=null);
+      c.remain=Math.max(c.remain,it.min||30); c.total=Math.max(c.total,c.remain); c.fastLine=c.remain*.5; }
+    if(it.kind==="zeit"){ c.remain=Math.min(c.remain,it.set); }
+    closeOverlay(); c.running=true; renderAll(); checkAll(); };
+  bindOk(go); setTimeout(go,8000);
+  renderTimer();
+}
+function showPre(pre,cb){
+  const ov=$("#overlay"); ov.className="on";
+  ov.innerHTML=`<div class="ovc glass alert"><h4><i></i>Eilmeldung · ${pre.title}</h4>
+    <div class="callc"><div class="ring"><div class="mono">${pre.mono}</div></div>
+    <div><h3 style="margin-bottom:6px">${pre.caller}</h3><p style="color:#c9cdd0;font-size:22px;margin-bottom:14px">${pre.role}</p><p>${pre.text}</p></div></div>
+    <div class="acts"><button class="btn primary" id="ovOk">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Anruf annehmen</button></div></div>`;
+  bindOk(cb);
+}
+function showReaction(cb){
+  const R=curR(), st=curSt(), br=S.branch[R.c.id]||"good";
+  const txt=st.reaction[br];
+  const ov=$("#overlay"); ov.className="on";
+  ov.innerHTML=`<div class="ovc glass reactc"><h4>Stufe 2 · Die Gegenseite reagiert</h4>
+    <div style="display:flex;gap:22px;align-items:center;margin-bottom:6px"><div class="mono">${R.c.card.person.mono}</div>
+    <div><div style="font-size:28px;font-weight:600">${R.c.card.person.name}</div><div style="font-size:20px;color:#b8bec2">${br==="good"?"Die Lage entspannt sich etwas.":"Die Lage hat sich zugespitzt."}</div></div></div>
+    <div class="bubble paper">${txt}</div>
+    <p style="font-size:23px;color:#c9cdd0">${br==="good"?"Ihr Einstieg hat gewirkt – jetzt kommt es auf den nächsten Schritt an.":"Der Einstieg der Mehrheit kam schlecht an – jetzt müssen Sie nachsteuern."}</p>
+    <div class="acts"><button class="btn primary" id="ovOk">Nachsteuern</button></div></div>`;
+  bindOk(cb);
+}
+let _ovCb=null;
+function bindOk(cb){ _ovCb=cb; tap($("#ovOk"),cb); }
+function closeOverlay(){ _ovCb=null; const ov=$("#overlay"); ov.className=""; ov.innerHTML=""; }
+
+/* ---------- Aufdecken & Wertung ---------- */
+function reveal(){
+  const c=S.cur; if(c.phase!=="play") return;
+  clearTimeout(c.revealTimer);
+  c.phase="reveal"; c.running=false;
+  const st=curSt(), opts=st.options;
+  let moodSum=0, bestCount=0;
+  c.results=c.picks.map((p,i)=>{
+    const t=S.teams[i];
+    const q=p.opt===null?"none":opts[p.opt].q;
+    const fast=p.opt!==null && p.remain>=c.fastLine;
+    let base=Q[q].pts, bonus=(q==="best"&&fast)?1:0, hasty=((q==="esk"||q==="weak")&&fast)?-1:0;
+    let pts=base+bonus+hasty, parts=[];
+    if(q!=="none") parts.push(base===0?`±0 ${Q[q].label}`:`${base>0?"+":"−"}${Math.abs(base)} ${Q[q].label}`);
+    if(bonus) parts.push("+1 Tempo");
+    if(hasty) parts.push("−1 voreilig");
+    if(p.dbl){ if(q==="best"){ pts*=2; parts.push("×2 Doppelpunkt"); } else { pts-=2; parts.push("−2 Joker-Risiko"); } }
+    t.score+=pts; t.st[q]++; if(q==="best") bestCount++;
+    if(p.opt!==null) t.st.times.push(c.total-p.remain);
+    moodSum+=Q[q].mood;
+    return {q,pts,parts};
+  });
+  const before=S.mood, delta=Math.round(moodSum/S.teams.length);
+  S.mood=Math.max(0,Math.min(100,S.mood+delta));
+  c.mood={before,after:S.mood,delta};
+  const R=curR();
+  if(R.si===0 && R.c.stages.length>1) S.branch[R.c.id]= delta<=0 ? "good":"bad";
+  S.rstats.push({n:S.r+1,cat:R.c.cat,best:bestCount,total:S.teams.length});
+  renderAll(true);
+}
+function toggleBonus(ti){
+  const c=S.cur; if(c.phase!=="reveal") return;
+  const t=S.teams[ti];
+  if(c.bonus[ti]){ c.bonus[ti]=false; t.score--; t.st.bonus--; } else { c.bonus[ti]=true; t.score++; t.st.bonus++; }
+  renderTeams(); bump(ti);
+}
+function bump(ti){ const el=document.querySelectorAll(".tzh .sc")[ti]; if(el){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
+
+/* =========================================================
+   RENDERING
+   ========================================================= */
+function renderAll(revealed){
+  renderHeader(); renderCase(); renderOpts(); renderTeams(); renderTimer(); renderControls();
+  if(revealed) S.teams.forEach((t,i)=>bump(i));
+}
+function renderHeader(){
+  const R=curR(), st=curSt();
+  $("#rNum").innerHTML=`${S.r+1} <span>/ ${S.rounds.length}</span>`;
+  $("#rSub").textContent=R.c.cat+(R.c.stages.length>1?` · Stufe ${R.si+1}/${R.c.stages.length}`:"");
+  $("#needle").style.left=S.mood+"%";
+  $("#moodLbl").textContent=moodLabel(S.mood);
+}
+function renderTimer(){
+  const c=S.cur; if(!c) return;
+  const tm=$("#timer"), frac=c.total?c.remain/c.total:0;
+  $("#tprog").style.strokeDashoffset=(289.03*(1-frac)).toFixed(1);
+  tm.classList.toggle("low",c.remain<=10&&c.phase==="play");
+  const paused=c.phase==="play"&&!c.running&&c.paused;
+  tm.classList.toggle("paused",paused);
+  $("#tnum").textContent= c.phase==="reveal" ? "–" : paused ? "PAUSE" : Math.ceil(c.remain);
+}
+function renderControls(){
+  const c=S.cur;
+  $("#btnMain").textContent = c.phase==="reveal" ? (S.r+1>=S.rounds.length?"Zum Ergebnis":"Nächste Runde") : "Aufdecken";
+  $("#btnPause").textContent = c.paused ? "Weiter" : "Pause";
+  $("#btnPause").disabled = c.phase!=="play";
+}
+function cardHTML(){
+  const R=curR(), c=R.c, k=c.card, cur=S.cur;
+  let h=`<div class="cardhd">${ICON[k.type]}<span>${k.head}</span><span class="cat">${c.cat}</span></div>`;
+  if(k.type==="mail"){
+    h+=`<div class="mailhd"><div class="row"><span>Von</span><b>${k.from}</b>${k.addr?`&nbsp;&lt;${k.addr}&gt;`:""}</div>
+      <div class="row"><span>An</span>${k.to}</div><div class="row"><span>Gesendet</span>${k.date}</div><div class="subj">${k.subject}</div></div>
+      <div class="cbody mailbody">${k.body.map(p=>`<p>${p}</p>`).join("")}${k.note?`<div class="note">${k.note}</div>`:""}${addendum()}</div>`;
+    return h;
+  }
+  if(k.person) h+=`<div class="person"><div class="mono">${k.person.mono}</div><div><div class="pn">${k.person.name}</div><div class="pr">${k.person.role}</div></div>${k.live?`<span class="live"><i></i>${k.live}</span>`:""}</div>`;
+  if(k.type==="draft"){
+    h+=`<div class="cbody"><div class="draft">${k.draft}</div>${k.note?`<div class="note">${k.note}</div>`:""}</div>`; return h;
+  }
+  if(k.type==="memo"){
+    h+=`<div class="cbody"><div class="draft" style="white-space:normal">${k.text}</div></div>`; return h;
+  }
+  const who=w=>w==="them"?k.person.name:w==="me"?"Sie":"";
+  let lines=k.lines.map(l=>lineHTML(l,who,false)).join("");
+  if(R.si>0){
+    const st=c.stages[R.si], br=S.branch[c.id]||"good";
+    lines+=lineHTML({w:"them",t:st.reaction[br]},who,true);
+    const sit=typeof st.situation==="string"?st.situation:st.situation[br];
+    lines+=lineHTML({w:"sys",t:sit},who,true);
+  }
+  h+=`<div class="cbody ${k.type==="chat"?"chat":""}">${lines}${addendum()}</div>`;
+  return h;
+  function addendum(){ return cur.addendum?`<div class="note add"><b>EILMELDUNG · NACHTRAG</b><br>${cur.addendum.text}</div>`:""; }
+}
+function lineHTML(l,who,isNew){
+  if(l.w==="sys") return `<div class="ln sys ${isNew?"new":""}">${l.t}</div>`;
+  return `<div class="ln ${l.w} ${isNew?"new":""}"><div class="who">${who(l.w)}</div><div class="tx">${l.t}</div></div>`;
+}
+function renderCase(){
+  const el=$("#case"), c=S.cur, st=curSt();
+  if(c.phase==="reveal" && !c.showCase){
+    const opts=st.options, bi=opts.findIndex(o=>o.q==="best");
+    el.innerHTML=`<div class="cardhd">${ICON.memo}<span>Auswertung · Runde ${S.r+1}</span><span class="cat">${curR().c.cat}</span></div>
+      <div class="eval" id="evalBox">
+        <div class="eh"><span class="tag">Professionellste Antwort</span><button class="toggle" id="tgl">Fall anzeigen</button></div>
+        <div class="best"><b>${L[bi]}</b>${optText(bi)}</div>
+        <div class="wy">${st.why}</div>
+        <div class="fbl">${opts.map((o,i)=>`<div><span class="k" style="background:var(--q-${o.q})">${L[i]}</span><span><b>${Q[o.q].label}:</b> ${o.fb}</span></div>`).join("")}</div>
+        <div class="mood">Stimmungs-Barometer: <b>${moodLabel(c.mood.before)}</b> → <b>${moodLabel(c.mood.after)}</b>
+          <span>(${c.mood.delta>0?"+":""}${fmt(c.mood.delta)})</span></div>
+      </div>`;
+    tap($("#tgl"),()=>{ c.showCase=true; renderCase(); });
+    fit($("#evalBox"),21,15);
+    return;
+  }
+  el.innerHTML=cardHTML();
+  if(c.phase==="reveal"){
+    const b=document.createElement("button"); b.className="toggle"; b.textContent="Auswertung anzeigen"; b.style.marginLeft="14px";
+    el.querySelector(".cardhd").appendChild(b); tap(b,()=>{ c.showCase=false; renderCase(); });
+  }
+  const body=el.querySelector(".cbody"); fit(body,24,17); body.scrollTop=body.scrollHeight;
+}
+function short(t,n){ return t.length>n? t.slice(0,n).replace(/\s+\S*$/,"")+" …“".replace("“",t.trim().endsWith("“")?"“":"") : t; }
+function optText(i){ const c=S.cur; return (c.replaced&&c.replaced[i])||curSt().options[i].t; }
+function renderOpts(){
+  const c=S.cur, st=curSt(), rev=c.phase==="reveal";
+  let h=`<div class="prompt"><span class="pk">AUFGABE</span><span>${st.prompt}</span></div><div class="olist" id="olist">`;
+  st.options.forEach((o,i)=>{
+    let meta="";
+    if(rev){
+      const chips=c.picks.map((p,ti)=>p.opt===i?`<span class="chip" style="--tc:${S.teams[ti].color}">${S.teams[ti].name}</span>`:"").join("");
+      meta=`<div class="meta"><span class="qb q-${o.q}">${o.q==="best"?"Professionellste Antwort":Q[o.q].label}</span>${chips}</div>`;
+    }
+    h+=`<div class="opt ${rev?"rev q-"+o.q:""}"><div class="ol">${L[i]}</div><div><div class="ot">${optText(i)}</div>${meta}</div></div>`;
+  });
+  h+="</div>";
+  $("#opts").innerHTML=h; fit($("#olist"),rev?22:23,16);
+}
+function renderTeams(){
+  const box=$("#teams"), c=S.cur; box.innerHTML="";
+  S.teams.forEach((t,ti)=>{
+    const p=c.picks[ti], z=document.createElement("div");
+    z.className="tz"+(hybrid()&&c.phase!=="reveal"?" nojk":""); z.style.setProperty("--tc",t.color); z.style.setProperty("--tcs",shade(t.color,.22));
+    let status = c.phase==="reveal" ? "" : p.opt!==null ? "eingeloggt" : (c.running ? "wählt …" : "");
+    let main="";
+    if(c.phase==="reveal"){
+      const r=c.results[ti];
+      main=`<div class="result"><div class="big ${p.opt===null?"none":""}">${p.opt===null?"–":L[p.opt]}</div>
+        <div class="rq"><span><span class="qb q-${r.q}">${Q[r.q].label}</span></span>
+        <div class="pts ${r.pts>0?"pos":r.pts<0?"neg":""}">${r.pts>0?"+":""}${fmt(r.pts)}</div>
+        <div class="why">${r.parts.join(" · ")||"Keine Wahl getroffen"}</div></div></div>`;
+    } else if(hybrid()){
+      main = p.opt!==null ? `<div class="locked"><div class="lk">${LOCK_SVG}Eingeloggt</div></div>`
+        : `<div class="hyst"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>${c.running?"wählt …":"…"}</div>`;
+    } else {
+      main=`<div class="tiles ${c.running?"":"idle"}">${L.map((l,k)=>`<button class="tile ${p.elim.includes(k)?"gone":""}" data-k="${k}">${l}</button>`).join("")}</div>`;
+      if(p.opt!==null) main+=`<div class="locked"><div class="lk">${LOCK_SVG}Eingeloggt</div><button class="chg">Ändern</button></div>`;
+    }
+    let jk="";
+    if(c.phase==="reveal"){
+      jk=`<button class="jk bonus ${c.bonus[ti]?"given":""}" data-a="bonus">${c.bonus[ti]?"Begründungs-Bonus vergeben (+1)":"+1 Begründungs-Bonus"}</button>`;
+    } else {
+      const off = p.opt!==null || !c.running;
+      jk=`<button class="jk ${t.fifty?"":"used"} ${off?"off":""}" data-a="fifty"><span class="jt">50 : 50</span>Joker</button>
+          <button class="jk ${p.dbl?"active":t.dbl?"":"used"} ${off&&!p.dbl?"off":""}" data-a="dbl"><span class="jt">×2</span>${p.dbl?"aktiv":"Doppelpunkt"}</button>`;
+    }
+    z.innerHTML=`<div class="tzh"><div class="nm">${t.name}</div><div class="st">${status}</div><div class="sc">${fmt(t.score)}</div></div>
+      <div class="tmain">${main}</div><div class="jkrow">${jk}</div>`;
+    z.querySelectorAll(".tile").forEach(b=>tap(b,()=>choose(ti,+b.dataset.k)));
+    const chg=z.querySelector(".chg"); if(chg) tap(chg,()=>unlock(ti));
+    z.querySelectorAll(".jk").forEach(b=>tap(b,()=>{ const a=b.dataset.a; if(a==="fifty")useFifty(ti); else if(a==="dbl")useDouble(ti); else toggleBonus(ti); }));
+    box.appendChild(z);
+  });
+  syncNow();
+}
+
+/* ---------- Moderationssteuerung ---------- */
+function mainAction(){
+  if(!S||!S.cur) return;
+  if($("#overlay").classList.contains("on")) return;
+  if(S.cur.phase==="play"){ S.cur.paused=false; reveal(); } else nextRound();
+}
+function togglePause(){
+  const c=S&&S.cur; if(!c||c.phase!=="play") return;
+  if($("#overlay").classList.contains("on")) return;
+  if(c.running){ c.running=false; c.paused=true; } else if(c.paused){ c.running=true; c.paused=false; }
+  renderTimer(); renderControls(); renderTeams();
+}
+function openMenu(){
+  const c=S.cur, wasRunning=c.running; c.running=false;
+  const ov=$("#overlay"); ov.className="on";
+  ov.innerHTML=`<div class="ovc glass" style="width:760px"><h4>Moderation</h4><h3>Partie pausiert</h3>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">
+    <button class="btn primary" id="mRes">Fortsetzen</button>
+    <button class="btn" id="mSkip">Runde überspringen (ohne Wertung)</button>
+    <button class="btn" id="mEnd">Partie jetzt beenden – zum Ergebnis</button>
+    <button class="btn" id="mHome">Zum Startmenü</button></div></div>`;
+  tap($("#mRes"),()=>{ closeOverlay(); if(wasRunning&&c.phase==="play") c.running=true; renderTimer(); });
+  tap($("#mSkip"),()=>{ closeOverlay(); c.phase="skipped"; nextRound(); });
+  tap($("#mEnd"),()=>{ closeOverlay(); c.phase="skipped"; endGame(); });
+  tap($("#mHome"),()=>{ closeOverlay(); c.phase="skipped"; S=null; show("start"); renderSetup(); });
+}
+
+/* =========================================================
+   ABSCHLUSS
+   ========================================================= */
+function endGame(){
+  const ranked=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score||b.st.best-a.st.best);
+  show("end");
+  const played=S.rstats.length;
+  $("#endSub").textContent=`${played} Runden gespielt · Stimmung zu Beginn: ${moodLabel(S.moodStart)} · am Ende: ${moodLabel(S.mood)}`;
+  const order=[1,0,2], hts={0:300,1:220,2:160}, pod=$("#podium"); pod.innerHTML="";
+  order.forEach(pos=>{ const t=ranked[pos]; if(!t) return;
+    const d=document.createElement("div"); d.className="pod p"+(pos+1); d.style.setProperty("--tc",t.color);
+    d.innerHTML=`<div class="pn">${t.name}</div><div class="ps">${fmt(t.score)}</div><div class="blk" style="height:${hts[pos]}px">${pos+1}</div>`;
+    pod.appendChild(d); });
+  $("#fourth").innerHTML= ranked[3] ? `Platz 4: <b>${ranked[3].name}</b> · ${fmt(ranked[3].score)} Punkte` : "";
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(0)+" s":"–";
+  $("#stats").innerHTML=`<h3>Rundenstatistik je Team</h3><table><tr><th>Team</th><th>Punkte</th><th>Profess.</th><th>Vertretb.</th><th>Schwach</th><th>Eskal.</th><th>Ohne</th><th>Ø Zeit</th><th>Begr.</th><th>Joker</th></tr>
+    ${ranked.map(t=>`<tr><td><span class="sw" style="background:${t.color}"></span>${t.name}</td><td><b>${fmt(t.score)}</b></td><td>${t.st.best}</td><td>${t.st.ok}</td><td>${t.st.weak}</td><td>${t.st.esk}</td><td>${t.st.none}</td><td>${avg(t.st.times)}</td><td>${t.st.bonus}</td><td>${t.st.jokers}</td></tr>`).join("")}
+    </table><div class="moodend">Stimmungs-Barometer am Ende: <b>${moodLabel(S.mood)}</b> (${S.mood} / 100)</div>`;
+  const rs=$("#rstats");
+  rs.innerHTML=`<div style="flex:1;display:flex;flex-direction:column"><h3>Anteil professioneller Antworten je Runde</h3><div class="bars">
+    ${S.rstats.map(r=>{const pc=Math.round(r.best/r.total*100);return `<div class="bw" title="${r.cat}"><div class="bp">${pc}%</div><div class="b" style="height:${Math.max(3,pc*.8)}px"></div><div class="bn">${r.n}</div></div>`;}).join("")}
+    </div></div><div class="endbtns"><button class="btn primary" id="eAgain">Neue Partie</button><button class="btn" id="eHome">Startmenü</button></div>`;
+  tap($("#eAgain"),newGame);
+  tap($("#eHome"),()=>{ S=null; show("start"); renderSetup(); });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+/* ---------- QR-Code-Generator (Byte-Modus, Fehlerkorrektur M, Version 1–10) ---------- */
+const QR=(function(){
+  const EXP=new Array(512), LOG=new Array(256);
+  (function(){ let x=1; for(let i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=0x11D; } for(let i=255;i<512;i++) EXP[i]=EXP[i-255]; })();
+  const mul=(a,b)=>(a&&b)?EXP[LOG[a]+LOG[b]]:0;
+  function genPoly(n){ let p=[1]; for(let i=0;i<n;i++){ const q=new Array(p.length+1).fill(0);
+    for(let j=0;j<p.length;j++){ q[j]^=p[j]; q[j+1]^=mul(p[j],EXP[i]); } p=q; } return p; }
+  function rsRem(data,n){ const g=genPoly(n), r=new Array(n).fill(0);
+    for(const b of data){ const f=b^r[0]; r.shift(); r.push(0); for(let i=0;i<n;i++) r[i]^=mul(g[i+1],f); } return r; }
+  // [EC-Codewörter je Block, Blöcke Gruppe 1, Daten je Block G1, Blöcke G2, Daten je Block G2]
+  const M=[null,[10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],[16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+    (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  function encode(text){
+    const bytes=Array.from(new TextEncoder().encode(text));
+    let ver=1;
+    for(;ver<=10;ver++){ const m=M[ver], cap=m[1]*m[2]+m[3]*m[4]; if(4+(ver<10?8:16)+bytes.length*8<=cap*8) break; }
+    if(ver>10) throw new Error("Text zu lang für den QR-Code");
+    const [ec,b1,d1,b2,d2]=M[ver], cap=b1*d1+b2*d2;
+    const bits=[], push=(v,n)=>{ for(let i=n-1;i>=0;i--) bits.push((v>>>i)&1); };
+    push(4,4); push(bytes.length,ver<10?8:16); bytes.forEach(b=>push(b,8));
+    push(0,Math.min(4,cap*8-bits.length)); while(bits.length%8) bits.push(0);
+    const data=[]; for(let i=0;i<bits.length;i+=8){ let v=0; for(let j=0;j<8;j++) v=(v<<1)|bits[i+j]; data.push(v); }
+    for(let pad=0xEC;data.length<cap;pad^=0xEC^0x11) data.push(pad);
+    const blocks=[]; let k=0;
+    for(let i=0;i<b1;i++){ blocks.push(data.slice(k,k+d1)); k+=d1; }
+    for(let i=0;i<b2;i++){ blocks.push(data.slice(k,k+d2)); k+=d2; }
+    const ecs=blocks.map(b=>rsRem(b,ec)), out=[];
+    for(let i=0;i<Math.max(d1,d2);i++) for(const b of blocks) if(i<b.length) out.push(b[i]);
+    for(let i=0;i<ec;i++) for(const e of ecs) out.push(e[i]);
+    const size=ver*4+17;
+    const mod=[...Array(size)].map(()=>new Array(size).fill(false));
+    const fn=[...Array(size)].map(()=>new Array(size).fill(false));
+    const set=(x,y,v)=>{ mod[y][x]=v; fn[y][x]=true; };
+    for(let i=0;i<size;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+    const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const x=cx+dx,y=cy+dy;
+      if(x<0||y<0||x>=size||y>=size) continue; const d=Math.max(Math.abs(dx),Math.abs(dy)); set(x,y,d!==2&&d!==4); } };
+    finder(3,3); finder(size-4,3); finder(3,size-4);
+    const al=ALIGN[ver];
+    for(let i=0;i<al.length;i++) for(let j=0;j<al.length;j++){
+      if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0)) continue;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(al[i]+dx,al[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    const drawFormat=mask=>{ const dv=(0<<3)|mask; let r=dv; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537);
+      const b=((dv<<10)|r)^0x5412, g=i=>((b>>>i)&1)!==0;
+      for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8));
+      for(let i=9;i<15;i++) set(14-i,8,g(i));
+      for(let i=0;i<8;i++) set(size-1-i,8,g(i));
+      for(let i=8;i<15;i++) set(8,size-15+i,g(i));
+      set(8,size-8,true); };
+    drawFormat(0);
+    if(ver>=7){ let r=ver; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=(ver<<12)|r;
+      for(let i=0;i<18;i++){ const v=((b>>>i)&1)!==0, a=size-11+i%3, c=Math.floor(i/3); set(a,c,v); set(c,a,v); } }
+    let bi=0;
+    for(let right=size-1;right>=1;right-=2){ if(right===6) right=5;
+      for(let vert=0;vert<size;vert++) for(let j=0;j<2;j++){
+        const x=right-j, up=((right+1)&2)===0, y=up?size-1-vert:vert;
+        if(!fn[y][x]&&bi<out.length*8){ mod[y][x]=((out[bi>>>3]>>>(7-(bi&7)))&1)!==0; bi++; } } }
+    const applyMask=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!fn[y][x]&&MASKS[m](x,y)) mod[y][x]=!mod[y][x]; };
+    const penalty=()=>{ let p=0;
+      for(let a=0;a<2;a++) for(let i=0;i<size;i++){ let run=1;
+        for(let j=1;j<size;j++){ const cur=a?mod[j][i]:mod[i][j], prev=a?mod[j-1][i]:mod[i][j-1];
+          if(cur===prev){ run++; if(run===5) p+=3; else if(run>5) p++; } else run=1; } }
+      for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=mod[y][x]; if(c===mod[y][x+1]&&c===mod[y+1][x]&&c===mod[y+1][x+1]) p+=3; }
+      const pat=[1,0,1,1,1,0,1];
+      const at=(a,i,j)=>{ if(j<0||j>=size) return false; return a?mod[j][i]:mod[i][j]; };
+      for(let a=0;a<2;a++) for(let i=0;i<size;i++) for(let j=0;j<=size-7;j++){
+        let ok=true; for(let q=0;q<7;q++) if(at(a,i,j+q)!==!!pat[q]){ ok=false; break; }
+        if(!ok) continue;
+        let before=true, after=true; for(let q=1;q<=4;q++){ if(at(a,i,j-q)) before=false; if(at(a,i,j+6+q)) after=false; }
+        if(before||after) p+=40; }
+      let dark=0; for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(mod[y][x]) dark++;
+      p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10; return p; };
+    let best=0, bestP=Infinity;
+    for(let m=0;m<8;m++){ applyMask(m); drawFormat(m); const p=penalty(); if(p<bestP){ bestP=p; best=m; } applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size,mod};
+  }
+  function svg(text){
+    const {size,mod}=encode(text), q=4, n=size+2*q; let d="";
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(mod[y][x]) d+=`M${x+q} ${y+q}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#14181b"/></svg>`;
+  }
+  return {encode,svg};
+})();
+
+
+/* ---------- Verbindung Tafel <-> Smartphones: öffentliche MQTT-Broker per WebSocket (kein eigener Server) ---------- */
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt","wss://test.mosquitto.org:8081/"];
+const _te=new TextEncoder(), _td=new TextDecoder();
+function _str(s){ const b=_te.encode(s); return [b.length>>8,b.length&255,...b]; }
+function _pk(h,body){ const v=[]; let n=body.length; do{ let d=n%128; n=Math.floor(n/128); if(n) d|=128; v.push(d); }while(n); return new Uint8Array([h,...v,...body]); }
+class MQ{
+  constructor(url,onmsg,onstate){ this.url=url; this.onmsg=onmsg; this.onstate=onstate; this.subs=[]; this.ok=false; this.pid=1; this.open(); }
+  open(){
+    let ws; try{ ws=new WebSocket(this.url,"mqtt"); }catch(e){ this.retry(); return; }
+    this.ws=ws; ws.binaryType="arraybuffer"; this.buf=new Uint8Array(0);
+    ws.onopen=()=>ws.send(_pk(0x10,[..._str("MQTT"),4,2,0,60,..._str("pe"+Math.random().toString(36).slice(2,12))]));
+    ws.onmessage=e=>this.data(new Uint8Array(e.data));
+    ws.onclose=ws.onerror=()=>{ if(this.ws!==ws) return; this.ws=null; clearInterval(this.ping); this.set(false); this.retry(); };
+  }
+  retry(){ clearTimeout(this.rt); this.rt=setTimeout(()=>this.open(),3000); }
+  set(ok){ if(this.ok!==ok){ this.ok=ok; this.onstate(); } }
+  data(chunk){
+    const nb=new Uint8Array(this.buf.length+chunk.length); nb.set(this.buf); nb.set(chunk,this.buf.length); this.buf=nb;
+    for(;;){
+      if(this.buf.length<2) return;
+      let len=0, mul=1, i=1, d;
+      do{ if(i>=this.buf.length) return; d=this.buf[i++]; len+=(d&127)*mul; mul*=128; }while(d&128);
+      if(this.buf.length<i+len) return;
+      const h=this.buf[0], body=this.buf.slice(i,i+len); this.buf=this.buf.slice(i+len);
+      const type=h>>4;
+      if(type===2){ if(body[1]===0){ this.set(true); this.subs.forEach(t=>this.sendSub(t)); clearInterval(this.ping);
+          this.ping=setInterval(()=>this.raw(new Uint8Array([0xC0,0])),30000); } else this.ws.close(); }
+      else if(type===3){ const tl=(body[0]<<8)|body[1]; let off=2+tl; if((h>>1)&3) off+=2;
+        this.onmsg(_td.decode(body.slice(2,2+tl)),_td.decode(body.slice(off))); }
+    }
+  }
+  sub(t){ if(!this.subs.includes(t)){ this.subs.push(t); if(this.ok) this.sendSub(t); } }
+  sendSub(t){ const id=(this.pid++%65535)+1; this.raw(_pk(0x82,[id>>8,id&255,..._str(t),0])); }
+  pub(t,p,retain){ if(this.ok) this.raw(_pk(0x30|(retain?1:0),[..._str(t),..._te.encode(p)])); }
+  raw(a){ try{ this.ws.send(a); }catch(e){} }
+}
+const Net={
+  on:false, room:null, base:"", list:[], seen:new Set(), onmsg:null, onstate:null,
+  start(room){ this.room=room; this.base="posteingang/v1/"+room+"/";
+    this.list=BROKERS.map(u=>new MQ(u,(t,p)=>this.recv(t,p),()=>{ this.on=this.list.some(b=>b.ok); if(this.onstate) this.onstate(this.on); })); },
+  sub(t){ this.list.forEach(b=>b.sub(this.base+t)); },
+  pub(t,msg,retain){ msg.i=Math.random().toString(36).slice(2,11); const s=JSON.stringify(msg); this.list.forEach(b=>b.pub(this.base+t,s,retain)); },
+  recv(t,p){ let m; try{ m=JSON.parse(p); }catch(e){ return; }
+    if(!m||!m.i||this.seen.has(m.i)) return; this.seen.add(m.i); if(this.seen.size>2000) this.seen=new Set([m.i]);
+    if(this.onmsg) this.onmsg(t.slice(this.base.length),m); },
+  send(to,msg){ if(to==="board") this.pub("p",msg,false); else this.pub(to==="all"?"b/all":"b/t"+to,msg,true); }
+};
+
+/* ---------- Tafel ---------- */
+const PHONE=new URLSearchParams(location.search).has("join");
+let HYB=false;
+let ROOM=null;
+const HY={seen:[{},{},{},{}], ready:[false,false,false,false], last:[null,null,null,null], lastAll:null, timer:null};
+function hybrid(){ return HYB; }
+function teamList(){ return S ? S.teams.map(t=>({name:t.name,color:t.color}))
+  : DEFAULT_NAMES.slice(0,settings.teams).map((n,i)=>({name:n,color:TEAM_COLORS[i]})); }
+function checkReady(){
+  const now=Date.now(); let changed=false;
+  for(let i=0;i<4;i++){ const r=Object.values(HY.seen[i]).some(t=>now-t<10000); if(r!==HY.ready[i]){ HY.ready[i]=r; changed=true; } }
+  if(changed){ HY.lastAll=null; if($("#scr-lobby").classList.contains("active")) renderLobby(); if($("#qrSlots")) $("#qrSlots").innerHTML=slotsHTML(); }
+}
+function boardMsg(m){
+  if(!m) return;
+  if(m.t==="need"){ HY.lastAll=null; HY.last=[null,null,null,null]; syncNow(); return; }
+  const ti=m.team; if(typeof ti!=="number"||ti<0||ti>3) return;
+  HY.seen[ti][m.client||"?"]=Date.now();
+  if(m.t==="hello"){ HY.last[ti]=null; checkReady(); syncNow(); return; }
+  if(m.t==="ping"){ checkReady(); return; }
+  if(!S||!S.cur||ti>=S.teams.length) return;
+  const c=S.cur;
+  if(m.r===S.r&&(m.epoch||0)===(c.epoch||0)){
+    if(m.t==="pick"&&m.opt>=0&&m.opt<4) choose(ti,m.opt);
+    else if(m.t==="fifty") useFifty(ti);
+    else if(m.t==="dbl"&&!!c.picks[ti].dbl!==!!m.on) useDouble(ti);
+  }
+  HY.last[ti]=null; syncNow();
+}
+function viewFor(ti){
+  const v={t:"view", team:ti};
+  if(!S){ v.phase="lobby"; return v; }
+  if(ti>=S.teams.length){ v.phase="lobby"; return v; }
+  const t=S.teams[ti]; v.name=t.name; v.color=t.color; v.score=t.score;
+  if($("#scr-end").classList.contains("active")){
+    const ranked=[...S.teams].sort((a,b)=>b.score-a.score||b.st.best-a.st.best);
+    v.phase="end"; v.rank=ranked.indexOf(t)+1; return v; }
+  const c=S.cur; if(!c){ v.phase="wait"; return v; }
+  v.r=S.r; v.round=S.r+1; v.rounds=S.rounds.length; v.epoch=c.epoch||0;
+  if(c.phase==="reveal"){ const res=c.results[ti]; v.phase="reveal"; v.opt=c.picks[ti].opt; v.q=res.q; v.pts=res.pts; return v; }
+  const p=c.picks[ti];
+  if(c.phase!=="play"||!c.running){ v.phase="wait"; return v; }
+  v.phase=p.opt!==null?"locked":"play";
+  v.elim=p.elim.slice(); v.fifty=t.fifty; v.dblAvail=t.dbl; v.dbl=p.dbl; v.remain=c.remain;
+  return v;
+}
+function syncNow(){ if(PHONE||!Net.on||!ROOM) return; clearTimeout(HY.timer); HY.timer=setTimeout(syncFlush,40); }
+function syncFlush(){
+  const all={t:"lobby", teams:teamList()}, ka=JSON.stringify(all);
+  if(ka!==HY.lastAll){ HY.lastAll=ka; Net.send("all",all); }
+  const now=performance.now();
+  for(let ti=0;ti<4;ti++){
+    const v=viewFor(ti), remain=v.remain, copy={...v}; delete copy.remain;
+    const key=JSON.stringify(copy), L0=HY.last[ti];
+    let send=!L0||L0.key!==key;
+    if(!send&&typeof remain==="number"&&Math.abs(L0.remain-(now-L0.at)/1000-remain)>1.5) send=true;
+    if(send){ HY.last[ti]={key,remain:remain||0,at:now}; Net.send(ti,v); }
+  }
+}
+function joinURL(){
+  return location.origin+location.pathname+"?join="+ROOM;
+}
+function slotsHTML(){
+  return teamList().map((t,i)=>`<div class="slot ${HY.ready[i]?"ok":""}" style="--tc:${t.color}"><span class="sn">${t.name}</span><span class="ss">${HY.ready[i]?"bereit":"…"}</span></div>`).join("");
+}
+function renderLobby(){
+  const n=teamList().length, ready=HY.ready.slice(0,n).filter(Boolean).length;
+  $("#lobbyQR").innerHTML=`<div class="qrbox big">${QR.svg(joinURL())}</div><div class="cap">Mit der Handy-Kamera scannen<br>und das eigene Team antippen.</div>`;
+  $("#lobbyInfo").innerHTML=`<h2 class="lbh">Teams</h2>
+    <div class="slots">${slotsHTML()}</div>
+    <div class="go"><button class="btn primary" id="lbStart">Spiel starten${ready<n?` (${ready}/${n} bereit)`:""}</button></div>`;
+  tap($("#lbStart"),()=>newGame());
+}
+function openQR(){
+  const ov=$("#overlay"); if(ov.classList.contains("on")) return;
+  ov.className="on";
+  ov.innerHTML=`<div class="ovc glass qrov"><div class="qrbox">${QR.svg(joinURL())}</div><div class="qri">
+    <h2 class="lbh">Teams</h2>
+    <div class="slots" id="qrSlots">${slotsHTML()}</div>
+    <div class="acts"><button class="btn primary" id="ovOk">Schließen</button></div></div></div>`;
+  bindOk(()=>closeOverlay());
+}
+function boardInit(){
+  try{ ROOM=sessionStorage.getItem("pe-room"); }catch(e){}
+  if(!ROOM){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; ROOM=""; for(let i=0;i<8;i++) ROOM+=A[Math.floor(Math.random()*A.length)];
+    try{ sessionStorage.setItem("pe-room",ROOM); }catch(e){} }
+  Net.onmsg=(t,m)=>{ if(t==="p") boardMsg(m); };
+  Net.onstate=on=>{ if(on&&!HYB&&!S&&/^https?:$/.test(location.protocol)){ HYB=true; $("#rule2").innerHTML="Jedes Team wählt geheim auf dem Smartphone <b>A, B, C oder D</b> und loggt ein."; $("#btnStart").textContent="Weiter"; } if(on){ HY.lastAll=null; HY.last=[null,null,null,null]; syncNow(); } };
+  Net.start(ROOM); Net.sub("p");
+  tap($("#btnQR"),openQR);
+  setInterval(()=>{ checkReady(); syncNow(); },1000);
+}
+
+/* ---------- Smartphone ---------- */
+const PH={room:null, team:null, client:Math.random().toString(36).slice(2,10), view:null, lobby:null, sel:null, pend:null, endAt:0};
+function phSend(m){ m.team=PH.team; m.client=PH.client; Net.send("board",m); }
+function phoneInit(){
+  document.body.classList.add("phone");
+  Net.onmsg=(t,m)=>phoneMsg(m);
+  Net.onstate=on=>{ if(on){ if(PH.team!==null) phSend({t:"hello"}); else Net.send("board",{t:"need"}); } };
+  const code=(new URLSearchParams(location.search).get("join")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code) phoneJoin(code); else phoneRender();
+  setInterval(phoneTick,250);
+  setInterval(()=>{ if(PH.team!==null) phSend({t:"ping"}); else if(PH.room&&!PH.lobby) Net.send("board",{t:"need"}); },3000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&PH.team!==null) phSend({t:"hello"}); });
+}
+function phoneJoin(code){
+  PH.room=code;
+  Net.start(code); Net.sub("b/all");
+  let saved=null; try{ saved=sessionStorage.getItem("pe-team-"+code); }catch(e){}
+  if(saved!==null&&saved!=="") selectTeam(+saved); else phoneRender();
+}
+function selectTeam(ti){
+  PH.team=ti; PH.view=null; PH.sel=null; PH.pend=null;
+  try{ sessionStorage.setItem("pe-team-"+PH.room,ti); }catch(e){}
+  Net.sub("b/t"+ti); phSend({t:"hello"}); phoneRender();
+}
+function phoneMsg(m){
+  if(m.t==="lobby"){ PH.lobby=m; if(PH.team===null||!PH.view) phoneRender(); return; }
+  if(m.t!=="view"||m.team!==PH.team) return;
+  const prev=PH.view;
+  if(!prev||prev.r!==m.r||prev.epoch!==m.epoch||m.phase!=="play"){ PH.sel=null; PH.pend=null; }
+  if(PH.sel!==null&&m.elim&&m.elim.includes(PH.sel)) PH.sel=null;
+  PH.view=m;
+  if(typeof m.remain==="number") PH.endAt=performance.now()+m.remain*1000;
+  if(prev&&prev.phase==="play"&&m.phase==="locked"&&navigator.vibrate) navigator.vibrate(40);
+  phoneRender();
+}
+function phoneTick(){
+  const el=$("#phT"), v=PH.view;
+  if(el) el.textContent=(v&&(v.phase==="play"||v.phase==="locked"))?Math.max(0,Math.ceil((PH.endAt-performance.now())/1000)):"";
+  if(PH.pend&&performance.now()-PH.pend.at>2500){ PH.pend.at=performance.now(); phSend({t:"pick",opt:PH.pend.opt,r:PH.pend.r,epoch:PH.pend.epoch}); }
+}
+function phoneRender(){
+  const box=$("#phMain"), v=PH.view;
+  const lt=PH.lobby&&PH.lobby.teams&&PH.team!==null?PH.lobby.teams[PH.team]:null;
+  const name=(v&&v.name)||(lt&&lt.name)||"", color=(v&&v.color)||(lt&&lt.color)||"#5d7f72";
+  const bar=`<div class="ph-bar glass" style="--tc:${color}"><span class="sw"></span><div class="ph-bt"><div class="nm">${name}</div>
+    <div class="rd">${v&&v.round?`Runde ${v.round} / ${v.rounds} · ${fmt(v.score)} Punkte`:""}</div></div><div class="tm" id="phT"></div></div>`;
+  const card=(inner)=>`${bar}<div class="ph-main"><div class="ph-card glass">${inner}</div></div>`;
+  let h;
+  if(!PH.room){
+    h=`<div class="ph-main"><div class="ph-card glass"><h2>Der Posteingang</h2><p>Bitte den QR-Code an der Tafel scannen.</p></div></div>`;
+  } else if(PH.team===null){
+    const ts=PH.lobby&&PH.lobby.teams;
+    h=`<div class="ph-main"><div class="ph-card glass"><h2>Euer Team?</h2>
+      ${ts?`<div class="ph-teams">${ts.map((t,i)=>`<button data-t="${i}" style="--tc:${t.color}">${t.name}</button>`).join("")}</div>`:`<p>Verbinde …</p>`}</div></div>`;
+  } else if(!v||v.phase==="lobby"){
+    h=card(`<h2>Bereit</h2><p>Das Spiel startet an der Tafel.</p>`);
+  } else if(v.phase==="end"){
+    h=card(`<h2>Platz ${v.rank}</h2><div class="ph-big">${fmt(v.score)}</div><p>Punkte</p>`);
+  } else if(v.phase==="reveal"){
+    h=card(`<div class="ph-res"><div class="ph-letter ${v.opt===null?"none":""}">${v.opt===null?"–":L[v.opt]}</div>
+      <div><span class="qb q-${v.q}">${Q[v.q].label}</span><div class="ph-pts ${v.pts>0?"pos":v.pts<0?"neg":""}">${v.pts>0?"+":""}${fmt(v.pts)}</div></div></div><p>Auswertung an der Tafel.</p>`);
+  } else if(v.phase==="locked"||PH.pend){
+    h=card(`${LOCK_SVG.replace("<svg","<svg class=\"ph-ic\"")}<h2>Eingeloggt</h2><p>Blick zur Tafel.</p>`);
+  } else if(v.phase==="play"){
+    h=`${bar}<div class="ph-main play">
+      <div class="ph-tiles">${L.map((l,k)=>`<button class="ph-tile ${v.elim.includes(k)?"gone":""} ${PH.sel===k?"sel":""}" data-k="${k}">${l}</button>`).join("")}</div>
+      <div class="ph-jk"><button data-a="fifty" class="${v.fifty?"":"used"}"><b>50 : 50</b></button>
+        <button data-a="dbl" class="${v.dbl?"active":v.dblAvail?"":"used"}"><b>×2</b>${v.dbl?"aktiv":""}</button></div>
+      <button class="btn primary ph-go" id="phGo" ${PH.sel===null?"disabled":""}>${PH.sel===null?"Antwort antippen":"Einloggen"}</button></div>`;
+  } else {
+    h=card(`<h2>Blick zur Tafel</h2>`);
+  }
+  box.innerHTML=h;
+  box.querySelectorAll(".ph-teams button").forEach(b=>tap(b,()=>selectTeam(+b.dataset.t)));
+  box.querySelectorAll(".ph-tile").forEach(b=>tap(b,()=>{ PH.sel=+b.dataset.k; phoneRender(); }));
+  box.querySelectorAll(".ph-jk button").forEach(b=>tap(b,()=>{
+    if(b.dataset.a==="fifty") phSend({t:"fifty",r:v.r,epoch:v.epoch});
+    else phSend({t:"dbl",on:!v.dbl,r:v.r,epoch:v.epoch}); }));
+  const go=$("#phGo"); if(go) tap(go,()=>{ if(PH.sel===null) return;
+    PH.pend={opt:PH.sel,r:v.r,epoch:v.epoch,at:performance.now()};
+    phSend({t:"pick",opt:PH.sel,r:v.r,epoch:v.epoch}); phoneRender(); });
+  phoneTick();
+}
+
+/* ---------- Start ---------- */
+tap($("#btnMain"),mainAction);
+tap($("#btnPause"),togglePause);
+tap($("#btnMenu"),()=>{ if(S&&S.cur&&!$("#overlay").classList.contains("on")) openMenu(); });
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(!S||!$("#scr-game").classList.contains("active")) return;
+  if(e.code==="Space"){ e.preventDefault(); togglePause(); }
+  if(e.key==="Enter"){ e.preventDefault(); if(_ovCb){ _ovCb(); return; } mainAction(); }
+});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+let rz; window.addEventListener("resize",()=>{ scaleStage(); clearTimeout(rz); rz=setTimeout(drawBG,250); });
+if(PHONE){ drawBG(); phoneInit(); }
+else { scaleStage(); drawBG(); initSetup(); boardInit(); }
+</script>
+</body>
+</html>
