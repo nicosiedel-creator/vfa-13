@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blitzrunde – US-VFA 13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--card:rgba(14,22,40,.88);--line:rgba(255,255,255,.14);--volt:#ffd43b;--volt2:#ff9f1c;--ok:#2bd46a;--bad:#ff3b5c;--red:#ff4d5e;--blue:#3fa3ff;--mute:#8d9bb5;--txt:#f3f6fc}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:18px/1.35 Archivo,system-ui,sans-serif;color:var(--txt);background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(ellipse 60% 50% at 80% 0%,rgba(255,212,59,.13),transparent 70%),
+ radial-gradient(ellipse 70% 60% at 0% 100%,rgba(63,163,255,.12),transparent 70%),
+ repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.018) 46px 47px)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+header{display:flex;align-items:center;gap:14px;padding:14px 26px}
+.logo{font-weight:900;font-stretch:125%;font-size:26px;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+.logo i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--volt),var(--volt2));color:#1a1300;font-style:normal;font-size:24px;box-shadow:0 0 24px rgba(255,212,59,.45)}
+.logo span{color:var(--volt)}
+.logo b{font-weight:900}
+header .sp{flex:1}
+.hb{min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:15px}
+.hb[aria-pressed=true]{border-color:var(--volt);color:var(--volt)}
+main{flex:1;min-height:0;display:flex;padding:0 26px 22px}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h1{font-size:clamp(40px,5vw,76px);font-weight:900;font-stretch:125%;line-height:1}
+h2{font-size:clamp(26px,2.6vw,40px);font-weight:900;font-stretch:118%;line-height:1.05}
+.mute{color:var(--mute)}
+.cta{min-height:58px;padding:0 34px;border-radius:999px;font-weight:900;font-stretch:115%;font-size:21px;color:#1a1300;background:linear-gradient(var(--volt),var(--volt2));box-shadow:0 0 28px rgba(255,180,40,.35)}
+.cta:disabled{opacity:.4;box-shadow:none}
+.ghost{min-height:52px;padding:0 24px;border-radius:999px;border:1.5px solid var(--line);font-weight:800}
+/* Titel */
+#p-title{justify-content:center;align-items:center;gap:34px;text-align:center}
+#p-title h1 span{color:var(--volt)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;width:min(1200px,100%)}
+.mode{text-align:left;padding:26px 26px 24px;border-radius:24px;background:var(--card);border:1.5px solid var(--line);display:grid;gap:10px;align-content:start;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-4px);border-color:var(--volt)}
+.mode .ic{font-size:42px;line-height:1}
+.mode b{font-size:26px;font-weight:900;font-stretch:115%}
+.mode p{color:#c3cde0;font-size:17px}
+.mode small{color:var(--volt);font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
+#offNote{max-width:760px}
+/* Lobby */
+#p-lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center;padding:0 3vw}
+.qrbox{background:#fff;border-radius:22px;padding:18px;width:min(46vh,440px);aspect-ratio:1}
+.qrbox svg{width:100%;height:100%;display:block}
+.lob{display:grid;gap:18px;align-content:center}
+.cnt{display:flex;align-items:baseline;gap:12px}
+.cnt b{font-size:84px;font-weight:900;color:var(--volt);line-height:1}
+.names{display:flex;flex-wrap:wrap;gap:8px;max-height:28vh;overflow:auto}
+.names span{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:16px}
+.names span.r{background:rgba(255,77,94,.22);color:#ffc2c9}.names span.b{background:rgba(63,163,255,.22);color:#bfe0ff}
+.tcnt{display:flex;gap:14px}
+.tcnt div{padding:10px 18px;border-radius:14px;font-weight:900;font-size:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips button{min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);font-weight:800}
+.chips button[aria-pressed=true]{background:var(--volt);color:#1a1300;border-color:var(--volt)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+/* Spiel */
+#p-play{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,360px);gap:26px}
+.stage{display:flex;flex-direction:column;gap:18px;min-height:0}
+.meta{display:flex;align-items:center;gap:14px;font-weight:800;color:var(--volt);font-size:18px;text-transform:uppercase;letter-spacing:.5px}
+.meta .sp{flex:1}
+.timer{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--volt2),var(--volt));transform-origin:left;transition:transform .25s linear}
+.timer.low i{background:var(--bad)}
+.q{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:clamp(22px,3vh,40px) clamp(24px,3vw,48px);font-size:clamp(24px,2.5vw,44px);font-weight:800;font-stretch:105%;line-height:1.2;min-height:22vh;display:grid;place-items:center;text-align:center;text-wrap:balance}
+.q.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0;align-content:start}
+.a{display:flex;align-items:center;gap:16px;text-align:left;padding:16px 22px;min-height:clamp(76px,12vh,130px);border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:clamp(18px,1.7vw,30px);font-weight:700;line-height:1.2;transition:opacity .3s,border-color .3s,background .3s}
+.a .l{flex:none;width:1.9em;height:1.9em;border-radius:12px;display:grid;place-items:center;font-weight:900;background:rgba(255,212,59,.15);color:var(--volt)}
+.a .n{margin-left:auto;font-size:.68em;font-weight:900;color:var(--mute);white-space:nowrap}
+.ans.rf .a{justify-content:center;font-size:clamp(30px,3.2vw,56px);font-weight:900;min-height:22vh}
+.ans.rf .a .l{display:none}
+.a.right{border-color:var(--ok);background:rgba(43,212,106,.16)}
+.a.right .l{background:var(--ok);color:#03200f}
+.a.dim{opacity:.35}
+.manual .a{cursor:pointer}.manual .a:hover{border-color:var(--volt)}
+.note{background:rgba(43,212,106,.1);border:1.5px solid rgba(43,212,106,.45);border-radius:18px;padding:14px 20px;font-size:clamp(16px,1.3vw,22px);line-height:1.35}
+.note b{color:var(--ok)}
+.note.win{background:rgba(255,212,59,.12);border-color:rgba(255,212,59,.5)}
+.note.win b{color:var(--volt)}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.ctl .sp{flex:1}
+.ctl .st{font-weight:800;color:var(--mute);font-size:18px}
+.ctl .st b{color:var(--txt);font-size:24px}
+aside{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+aside h3{font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--mute)}
+.rk{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;font-weight:700}
+.rk:nth-child(2){background:rgba(255,212,59,.13)}
+.rk .p{font-weight:900;color:var(--volt)}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs{display:grid;gap:12px}
+.tm{border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:22px}
+.tm b{font-size:56px;line-height:1}
+.tm.r{background:linear-gradient(135deg,rgba(255,77,94,.35),rgba(255,77,94,.12));border:2px solid var(--red)}
+.tm.b{background:linear-gradient(135deg,rgba(63,163,255,.35),rgba(63,163,255,.12));border:2px solid var(--blue)}
+.tm small{display:block;font-size:14px;font-weight:700;opacity:.8}
+.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.08)}}
+/* Ende */
+#p-end{align-items:center;justify-content:center;gap:24px;text-align:center}
+.podium{display:grid;gap:18px;align-items:end;height:44vh;width:min(900px,100%)}
+.pod{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:8px}
+.pod .who{font-size:clamp(20px,2vw,32px);font-weight:900}
+.pod .pts{color:var(--mute);font-weight:800}
+.pod .blk{border-radius:18px 18px 6px 6px;display:grid;place-items:center;font-size:64px;font-weight:900;color:#1a1300;animation:rise 1s cubic-bezier(.2,1,.3,1) both}
+@keyframes rise{from{height:0!important}}
+.rest{color:#c3cde0;max-width:1000px}
+.big{font-size:clamp(60px,9vw,150px);font-weight:900;font-stretch:125%;line-height:1}
+/* Overlay */
+#ov{position:fixed;inset:0;background:rgba(3,6,12,.78);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:20}
+#ov[hidden]{display:none}
+.ovc{background:#0e1628;border:1.5px solid var(--line);border-radius:26px;padding:30px 34px;width:min(820px,92vw);max-height:88vh;overflow:auto;display:grid;gap:14px}
+.aw{padding:12px 16px;border:1.5px solid var(--line);border-radius:14px;line-height:1.35}
+.aw .ok{color:var(--ok)}
+.qrbig{background:#fff;border-radius:22px;padding:18px;width:min(62vh,520px);justify-self:center}
+.flash{animation:fl .5s}
+@keyframes fl{30%{box-shadow:inset 0 0 0 9999px rgba(255,212,59,.08)}}
+@media(max-width:900px){.modes{grid-template-columns:1fr}#p-lobby,#p-play{grid-template-columns:1fr}body{overflow:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>⚡</i><b>Blitz<span>runde</span></b></div>
+  <div class="sp"></div>
+  <button class="hb" id="h-snd" aria-pressed="true">Ton an</button>
+  <button class="hb" id="h-fs">Vollbild</button>
+  <button class="hb" id="h-home">Start</button>
+</header>
+<main>
+  <section class="panel" id="p-title">
+    <div><h1>Blitz<span>runde</span></h1><p class="mute" style="font-size:22px;margin-top:10px">Schnelle Prüfungsrunden – alle spielen am eigenen Handy.</p></div>
+    <div class="modes">
+      <button class="mode" data-mode="duell"><span class="ic">⚖️</span><small>Team Rot gegen Team Blau</small><b>Paragraphen-Duell</b><p>Ein Fall erscheint. Wer zuerst die passende Norm antippt, holt den Punkt für sein Team. Falsch getippt? Für diese Runde gesperrt.</p></button>
+      <button class="mode" data-mode="buch"><span class="ic">📒</span><small>Jede und jeder für sich</small><b>Buchungssatz-Blitz</b><p>Ein Geschäftsfall – vier Buchungssätze. Richtig und schnell gibt die meisten Punkte.</p></button>
+      <button class="mode" data-mode="rf"><span class="ic">✅</span><small>Jede und jeder für sich</small><b>Richtig oder falsch?</b><p>Typische Prüfungsfallen aus allen Fächern. Nur zwei Knöpfe – aber man muss schnell sein.</p></button>
+    </div>
+    <p class="mute" id="offNote" hidden>Die Handy-Abstimmung klappt nur, wenn das Spiel über seine Internetadresse geöffnet ist. Ohne Handys kannst du die Antworten an der Tafel antippen.</p>
+  </section>
+
+  <section class="panel" id="p-lobby" hidden>
+    <div class="qrbox" id="qr"></div>
+    <div class="lob">
+      <h2 id="lobH">Paragraphen-Duell</h2>
+      <p class="mute" id="lobSub" style="font-size:19px"></p>
+      <div class="cnt"><b id="cnt">0</b><span class="mute" style="font-weight:800;font-size:22px">dabei</span></div>
+      <div class="tcnt" id="tcnt" hidden></div>
+      <div class="names" id="names"></div>
+      <div class="row"><span class="mute" style="font-weight:800">Runden</span><div class="chips" id="c-n"><button data-v="5">5</button><button data-v="10" aria-pressed="true">10</button><button data-v="15">15</button></div></div>
+      <div class="row"><button class="ghost" id="b-back">Zurück</button><button class="cta" id="b-go">Los geht’s</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-play" hidden>
+    <div class="stage">
+      <div class="meta"><span id="mMode"></span><span class="sp"></span><span id="mRound"></span></div>
+      <div class="timer" id="timer"><i id="tbar"></i></div>
+      <div class="q" id="q"></div>
+      <div class="ans" id="ans"></div>
+      <div class="note" id="note" hidden></div>
+      <div class="ctl"><span class="st" id="st"></span><span class="sp"></span><button class="ghost" id="b-qr" hidden>QR</button><button class="cta" id="b-act"></button></div>
+    </div>
+    <aside id="side"></aside>
+  </section>
+
+  <section class="panel" id="p-end" hidden></section>
+</main>
+<div id="ov" hidden><div class="ovc" id="ovc"></div></div>
+
+<script>
+{
+// Paragraphen-Duell: [Fall, [richtige Norm, falsch, falsch, falsch], Erklärung]
+const DUELL=[
+["Ein 6-Jähriger kauft sich mit Papas Geld ein Handy. Welche Norm regelt seine Geschäftsfähigkeit?",["§ 104 BGB","§ 106 BGB","§ 110 BGB","§ 433 BGB"],"Kinder unter 7 Jahren sind geschäftsunfähig (§ 104 Nr. 1 BGB); ihre Willenserklärung ist nichtig (§ 105 BGB)."],
+["Eine 16-Jährige kauft von ihrem Taschengeld ein Buch und bezahlt sofort.",["§ 110 BGB","§ 104 BGB","§ 929 BGB","§ 477 BGB"],"Der „Taschengeldparagraf“: Der Vertrag ist wirksam, wenn die Leistung mit Mitteln bewirkt wird, die zu diesem Zweck überlassen wurden."],
+["Der Verkäufer muss die Sache übergeben, übereignen und frei von Mängeln verschaffen.",["§ 433 BGB","§ 929 BGB","§ 439 BGB","§ 323 BGB"],"§ 433 BGB regelt die Hauptpflichten aus dem Kaufvertrag – Abs. 1 für den Verkäufer, Abs. 2 für den Käufer."],
+["Die neue Waschmaschine ist defekt. Der Käufer verlangt eine Reparatur.",["§ 439 BGB","§ 323 BGB","§ 286 BGB","§ 195 BGB"],"Nacherfüllung nach § 439 BGB: Beseitigung des Mangels oder Lieferung einer mangelfreien Sache."],
+["Der Kunde zahlt trotz Mahnung nicht. Seit wann ist er im Verzug?",["§ 286 BGB","§ 288 BGB","§ 271 BGB","§ 130 BGB"],"§ 286 BGB regelt den Schuldnerverzug – grundsätzlich ab Mahnung nach Fälligkeit."],
+["Der Gläubiger möchte für die verspätete Zahlung Zinsen verlangen.",["§ 288 BGB","§ 286 BGB","§ 195 BGB","§ 433 BGB"],"§ 288 BGB: Verzugszinsen – 5 Prozentpunkte über dem Basiszinssatz, ohne Verbraucher 9 Prozentpunkte."],
+["Die Nachbesserung ist gescheitert, die Frist abgelaufen. Der Käufer will den Vertrag rückgängig machen.",["§ 323 BGB","§ 439 BGB","§ 929 BGB","§ 110 BGB"],"Rücktritt wegen nicht oder nicht vertragsgemäß erbrachter Leistung nach erfolgloser Fristsetzung: § 323 BGB."],
+["Der Käufer meldet einen Mangel nach drei Jahren. Ist der Anspruch verjährt?",["§ 438 BGB","§ 195 BGB","§ 477 BGB","§ 288 BGB"],"Mängelansprüche beim Kauf verjähren nach § 438 BGB – bei beweglichen Sachen in 2 Jahren."],
+["Der Verkäufer übergibt das Fahrrad und beide sind sich einig, dass das Eigentum übergeht.",["§ 929 BGB","§ 433 BGB","§ 854 BGB","§ 104 BGB"],"Die Übereignung beweglicher Sachen erfolgt nach § 929 BGB durch Einigung und Übergabe."],
+["Ist das Schreiben des Bezirksamts überhaupt ein Verwaltungsakt?",["§ 35 VwVfG","§ 28 VwVfG","§ 70 VwGO","Art. 20 GG"],"Die Definition des Verwaltungsakts steht in § 35 VwVfG."],
+["Vor dem belastenden Bescheid möchte der Bürger seine Sicht schildern.",["§ 28 VwVfG","§ 35 VwVfG","§ 45 VwVfG","§ 80 VwGO"],"§ 28 VwVfG: Anhörung Beteiligter vor einem belastenden Verwaltungsakt."],
+["Der Bescheid wurde mit einfachem Brief verschickt. Wann gilt er als bekannt gegeben?",["§ 41 VwVfG","§ 43 VwVfG","§ 58 VwGO","§ 130 BGB"],"§ 41 Abs. 2 VwVfG: Bekanntgabe eines schriftlichen VA – seit 2025 am vierten Tag nach Aufgabe zur Post."],
+["Auf dem Bescheid ist nicht zu erkennen, welche Behörde ihn erlassen hat.",["§ 44 VwVfG","§ 45 VwVfG","§ 48 VwVfG","§ 49 VwVfG"],"§ 44 Abs. 2 Nr. 1 VwVfG: Ein schriftlicher VA, der die erlassende Behörde nicht erkennen lässt, ist nichtig."],
+["Die vergessene Anhörung wird im Widerspruchsverfahren nachgeholt.",["§ 45 VwVfG","§ 44 VwVfG","§ 28 VwVfG","§ 48 VwVfG"],"§ 45 VwVfG regelt die Heilung von Verfahrens- und Formfehlern."],
+["Die Behörde merkt, dass sie eine Genehmigung rechtswidrig erteilt hat, und will sie aufheben.",["§ 48 VwVfG","§ 49 VwVfG","§ 44 VwVfG","§ 323 BGB"],"Rechtswidrige VA werden nach § 48 VwVfG zurückgenommen; rechtmäßige nach § 49 widerrufen."],
+["Wie lange hat der Bürger Zeit für seinen Widerspruch (Belehrung ist korrekt)?",["§ 70 VwGO","§ 58 VwGO","§ 80 VwGO","§ 41 VwVfG"],"§ 70 VwGO: ein Monat nach Bekanntgabe."],
+["Im Bescheid fehlt die Rechtsbehelfsbelehrung.",["§ 58 VwGO","§ 70 VwGO","§ 37 VwVfG","§ 44 VwVfG"],"§ 58 Abs. 2 VwGO: Dann gilt eine Frist von einem Jahr."],
+["Die Behörde ordnet die sofortige Vollziehung an, damit der Widerspruch nichts aufschiebt.",["§ 80 VwGO","§ 70 VwGO","§ 48 VwVfG","§ 17 ASOG"],"§ 80 Abs. 2 Nr. 4 VwGO: Anordnung der sofortigen Vollziehung."],
+["Ein Beamter hält die Weisung seiner Vorgesetzten für rechtswidrig.",["§ 36 BeamtStG","§ 37 BeamtStG","§ 8 BeamtStG","§ 24 BeamtStG"],"§ 36 BeamtStG: Remonstration – Bedenken unverzüglich auf dem Dienstweg geltend machen."],
+["Welche Norm regelt, wie eine Ernennung erfolgt und was in der Urkunde stehen muss?",["§ 8 BeamtStG","§ 12 BeamtStG","§ 36 BeamtStG","Art. 33 GG"],"§ 8 BeamtStG: Ernennung durch Aushändigung einer Urkunde mit den vorgeschriebenen Worten."],
+["Ein Beamter erzählt im Sportverein Details aus einer Akte.",["§ 37 BeamtStG","§ 36 BeamtStG","§ 40 BeamtStG","§ 24 BeamtStG"],"§ 37 BeamtStG: Pflicht zur Verschwiegenheit."],
+["Die Ernennung wurde durch gefälschte Zeugnisse erschlichen.",["§ 12 BeamtStG","§ 8 BeamtStG","§ 24 BeamtStG","§ 48 VwVfG"],"§ 12 BeamtStG: Eine durch arglistige Täuschung herbeigeführte Ernennung ist zurückzunehmen."],
+["Ein Beamter will nebenbei als Fahrlehrer arbeiten.",["§ 40 BeamtStG","§ 37 BeamtStG","§ 36 BeamtStG","§ 59 LHO"],"§ 40 BeamtStG regelt Nebentätigkeiten."],
+["Eine Bürgerin kann die Gebühr erst in drei Monaten bezahlen.",["§ 59 LHO","§ 37 LHO","§ 55 LHO","§ 34 LHO"],"§ 59 LHO: Stundung, Niederschlagung und Erlass von Ansprüchen."],
+["Mitten im Jahr bricht die Heizung zusammen, im Haushalt ist kein Geld dafür eingeplant.",["§ 37 LHO","§ 59 LHO","§ 55 LHO","§ 7 LHO"],"§ 37 LHO: Über- und außerplanmäßige Ausgaben bei unvorhergesehenem und unabweisbarem Bedürfnis."],
+["Das Bezirksamt will 200 neue Bürostühle kaufen. Muss ausgeschrieben werden?",["§ 55 LHO","§ 59 LHO","§ 37 LHO","§ 433 BGB"],"§ 55 LHO: Vor Vertragsschluss grundsätzlich öffentliche Ausschreibung."],
+["Von einem Privatgrundstück droht ein morscher Baum auf den Gehweg zu stürzen. Wer ist verantwortlich?",["§ 14 ASOG","§ 13 ASOG","§ 16 ASOG","§ 29 ASOG"],"§ 14 ASOG: Verantwortlichkeit für den Zustand von Sachen (Zustandsstörer)."],
+["Ein Autofahrer parkt eine Feuerwehrzufahrt zu. Wer ist für sein Verhalten verantwortlich?",["§ 13 ASOG","§ 14 ASOG","§ 16 ASOG","§ 17 ASOG"],"§ 13 ASOG: Verantwortlichkeit für das eigene Verhalten (Verhaltensstörer)."],
+["Die Polizei schickt Schaulustige von einer Unfallstelle weg.",["§ 29 ASOG","§ 17 ASOG","§ 30 ASOG","§ 21 ASOG"],"§ 29 ASOG: Platzverweisung."],
+["Für die Gefahr passt keine Standardmaßnahme. Worauf stützt die Behörde ihr Einschreiten?",["§ 17 ASOG","§ 29 ASOG","§ 13 ASOG","Art. 20 GG"],"§ 17 Abs. 1 ASOG: die polizeiliche Generalklausel."],
+["Das Sozialamt erfährt von einer Notlage – einen Antrag gibt es nicht.",["§ 18 SGB XII","§ 2 SGB XII","§ 61 SGB XII","§ 14 SGB I"],"§ 18 SGB XII: Kenntnisgrundsatz – die Sozialhilfe setzt ein, sobald der Träger Kenntnis hat."],
+["Eine Rentnerin ohne Vermögen ist pflegebedürftig.",["§ 61 SGB XII","§ 67 SGB XII","§ 18 SGB XII","§ 90 SGB XII"],"Hilfe zur Pflege: §§ 61 ff. SGB XII."],
+["Ein Mann wird aus der Haft entlassen und ist wohnungslos.",["§ 67 SGB XII","§ 61 SGB XII","§ 41 SGB XII","§ 2 SGB XII"],"§§ 67 ff. SGB XII: Hilfe zur Überwindung besonderer sozialer Schwierigkeiten."],
+["Eine Gruppe meldet eine Demonstration vor dem Roten Rathaus an.",["Art. 8 GG","Art. 5 GG","Art. 20 GG","Art. 38 GG"],"Art. 8 GG: Versammlungsfreiheit."],
+["Der Bundestag wählt eine neue Kanzlerin.",["Art. 63 GG","Art. 67 GG","Art. 54 GG","Art. 76 GG"],"Art. 63 GG: Wahl des Bundeskanzlers. Art. 67 wäre das konstruktive Misstrauensvotum."],
+["Eine Partei will die Menschenwürde aus dem Grundgesetz streichen.",["Art. 79 GG","Art. 1 GG","Art. 20 GG","Art. 76 GG"],"Art. 79 Abs. 3 GG – die Ewigkeitsklausel – verbietet das."]
+];
+
+// Buchungssatz-Blitz: [Geschäftsfall, [richtig, falsch, falsch, falsch], Erklärung]
+const BUCH=[
+["Wir zahlen 500 € Bargeld auf unser Bankkonto ein.",["Bank an Kasse","Kasse an Bank","Bank an Eigenkapital","Forderungen an Kasse"],"Das Bankguthaben steigt (Soll), der Kassenbestand sinkt (Haben)."],
+["Wir heben 300 € vom Bankkonto ab und legen sie in die Kasse.",["Kasse an Bank","Bank an Kasse","Kasse an Umsatzerlöse","Verbindlichkeiten an Bank"],"Die Kasse steigt (Soll), die Bank sinkt (Haben)."],
+["Ein Kunde überweist eine offene Rechnung.",["Bank an Forderungen","Forderungen an Bank","Bank an Umsatzerlöse","Kasse an Forderungen"],"Bank steigt (Soll), die Forderung erlischt (Haben). Kein neuer Umsatz!"],
+["Wir überweisen eine offene Lieferantenrechnung.",["Verbindlichkeiten an Bank","Bank an Verbindlichkeiten","Aufwand an Bank","Forderungen an Bank"],"Die Schuld sinkt (Soll beim Passivkonto), die Bank sinkt (Haben)."],
+["Wir kaufen einen Büroschrank auf Ziel (ohne Umsatzsteuer).",["BGA an Verbindlichkeiten","Verbindlichkeiten an BGA","BGA an Bank","Büromaterial an Verbindlichkeiten"],"Die Betriebs- und Geschäftsausstattung steigt (Soll), die Verbindlichkeiten steigen (Haben)."],
+["Wir kaufen einen Firmenwagen und bezahlen per Überweisung (ohne USt).",["Fuhrpark an Bank","Bank an Fuhrpark","Fuhrpark an Verbindlichkeiten","Aufwand an Bank"],"Fuhrpark steigt (Soll), Bank sinkt (Haben)."],
+["Die Bank zahlt uns ein Darlehen aufs Konto aus.",["Bank an Darlehen","Darlehen an Bank","Bank an Eigenkapital","Bank an Zinserträge"],"Bank steigt (Soll), das Darlehen als Fremdkapital steigt (Haben)."],
+["Wir tilgen einen Teil des Darlehens per Überweisung.",["Darlehen an Bank","Bank an Darlehen","Zinsaufwand an Bank","Darlehen an Kasse"],"Das Darlehen sinkt (Soll), die Bank sinkt (Haben)."],
+["Eine Lieferantenschuld wird in ein Darlehen umgewandelt.",["Verbindlichkeiten an Darlehen","Darlehen an Verbindlichkeiten","Bank an Darlehen","Verbindlichkeiten an Bank"],"Passivtausch: Verbindlichkeiten sinken (Soll), Darlehen steigt (Haben)."],
+["Die Büromiete wird per Bank bezahlt.",["Mietaufwand an Bank","Bank an Mietaufwand","Mietaufwand an Verbindlichkeiten","Eigenkapital an Bank"],"Aufwand im Soll, Bank sinkt im Haben."],
+["Die Löhne werden überwiesen.",["Löhne an Bank","Bank an Löhne","Löhne an Kasse","Verbindlichkeiten an Bank"],"Lohnaufwand im Soll, Bank im Haben."],
+["Wir verkaufen Leistungen auf Ziel (ohne Umsatzsteuer).",["Forderungen an Umsatzerlöse","Umsatzerlöse an Forderungen","Bank an Umsatzerlöse","Forderungen an Bank"],"Forderungen steigen (Soll), Ertrag im Haben."],
+["Die Bank schreibt uns Zinsen gut.",["Bank an Zinserträge","Zinserträge an Bank","Bank an Darlehen","Zinsaufwand an Bank"],"Bank steigt (Soll), Ertrag im Haben."],
+["Am Jahresende wird der Firmenwagen abgeschrieben.",["Abschreibungen an Fuhrpark","Fuhrpark an Abschreibungen","Abschreibungen an Bank","Aufwand an Eigenkapital"],"Abschreibung als Aufwand im Soll; der Wert des Fuhrparks sinkt im Haben."],
+["Wir kaufen Büromaterial bar, 100 € netto plus 19 € Umsatzsteuer.",["Büromaterial 100 € und Vorsteuer 19 € an Kasse 119 €","Büromaterial 119 € an Kasse 119 €","Kasse 119 € an Büromaterial 100 € und Vorsteuer 19 €","Büromaterial 100 € und Umsatzsteuer 19 € an Kasse 119 €"],"Beim Einkauf entsteht Vorsteuer (Forderung ans Finanzamt) – nicht Umsatzsteuer."],
+["Wir verkaufen auf Ziel, 1.000 € netto plus 190 € Umsatzsteuer.",["Forderungen 1.190 € an Umsatzerlöse 1.000 € und Umsatzsteuer 190 €","Forderungen 1.190 € an Umsatzerlöse 1.190 €","Umsatzerlöse 1.000 € und Umsatzsteuer 190 € an Forderungen 1.190 €","Forderungen 1.190 € an Umsatzerlöse 1.000 € und Vorsteuer 190 €"],"Beim Verkauf entsteht Umsatzsteuer – eine Verbindlichkeit gegenüber dem Finanzamt."],
+["Am Monatsende wird die Vorsteuer mit der (höheren) Umsatzsteuer verrechnet.",["Umsatzsteuer an Vorsteuer","Vorsteuer an Umsatzsteuer","Umsatzsteuer an Bank","Vorsteuer an Bank"],"Die Vorsteuer wird über das Umsatzsteuerkonto abgeschlossen; übrig bleibt die Zahllast."],
+["Wir überweisen die Zahllast ans Finanzamt.",["Umsatzsteuer an Bank","Bank an Umsatzsteuer","Vorsteuer an Bank","Steueraufwand an Bank"],"Die Umsatzsteuer-Verbindlichkeit sinkt (Soll), Bank sinkt (Haben)."],
+["Die Inhaberin legt 5.000 € privat auf das Geschäftskonto ein.",["Bank an Eigenkapital","Eigenkapital an Bank","Bank an Darlehen","Bank an Umsatzerlöse"],"Bank steigt (Soll), das Eigenkapital steigt (Haben)."],
+["Ein Kunde bezahlt eine offene Rechnung bar.",["Kasse an Forderungen","Forderungen an Kasse","Kasse an Umsatzerlöse","Bank an Forderungen"],"Kasse steigt (Soll), Forderung sinkt (Haben)."]
+];
+
+// Richtig oder falsch – Prüfungsfallen: [Aussage, true=richtig, Erklärung]
+const RF=[
+["Ein Kaufvertrag braucht immer die Schriftform.",false,"Kaufverträge sind grundsätzlich formfrei – nur bestimmte Geschäfte wie Grundstückskäufe brauchen eine Form."],
+["Mit dem Abschluss des Kaufvertrags wird man automatisch Eigentümer.",false,"Der Kaufvertrag verpflichtet nur. Eigentümer wird man erst durch die Übereignung (§ 929 BGB)."],
+["Eine 17-Jährige ist beschränkt geschäftsfähig.",true,"Minderjährige zwischen 7 und 17 sind beschränkt geschäftsfähig (§ 106 BGB)."],
+["Die Mahnung ist eine Willenserklärung.",false,"Die Mahnung ist eine geschäftsähnliche Handlung – die Rechtsfolge Verzug tritt kraft Gesetzes ein."],
+["Die regelmäßige Verjährungsfrist beträgt drei Jahre.",true,"§ 195 BGB – sie beginnt mit dem Schluss des Jahres (§ 199 BGB)."],
+["Mängelansprüche bei einer gekauften beweglichen Sache verjähren in drei Jahren.",false,"Hier gelten 2 Jahre (§ 438 Abs. 1 Nr. 3 BGB)."],
+["Bei jedem Mangel kann der Käufer sofort vom Vertrag zurücktreten.",false,"Vorrang hat die Nacherfüllung; bei unerheblichen Mängeln ist der Rücktritt ausgeschlossen."],
+["Ein Verwaltungsakt wird mit der Unterschrift wirksam.",false,"Er wird mit der Bekanntgabe wirksam (§ 43 VwVfG)."],
+["Ein Verkehrszeichen ist ein Verwaltungsakt.",true,"Es ist eine Allgemeinverfügung nach § 35 Satz 2 VwVfG."],
+["Die Widerspruchsfrist beträgt zwei Wochen.",false,"Sie beträgt einen Monat nach Bekanntgabe (§ 70 VwGO)."],
+["Fehlt die Rechtsbehelfsbelehrung, gilt eine Frist von einem Jahr.",true,"§ 58 Abs. 2 VwGO."],
+["Ein rechtmäßiger Verwaltungsakt wird zurückgenommen.",false,"Rechtmäßige VA werden widerrufen (§ 49), rechtswidrige zurückgenommen (§ 48 VwVfG)."],
+["Eine vergessene Anhörung kann nachgeholt werden.",true,"Heilung nach § 45 Abs. 1 Nr. 3 VwVfG."],
+["Ein nichtiger Verwaltungsakt ist unwirksam.",true,"§ 43 Abs. 3 VwVfG."],
+["Der Bundespräsident wird direkt vom Volk gewählt.",false,"Er wird von der Bundesversammlung gewählt (Art. 54 GG)."],
+["Berlin hat vier Stimmen im Bundesrat.",true,"Länder mit mehr als 2 Millionen Einwohnern haben 4 Stimmen (Art. 51 GG)."],
+["Mit Zweidrittelmehrheit könnte der Bundestag das Sozialstaatsprinzip abschaffen.",false,"Die Grundsätze des Art. 20 GG sind durch die Ewigkeitsklausel (Art. 79 Abs. 3 GG) geschützt."],
+["Die Meinungsfreiheit gilt nur für Deutsche.",false,"Art. 5 GG ist ein Menschenrecht – es gilt für jeden."],
+["Eine Ernennung kann rückwirkend erfolgen.",false,"Eine rückwirkende Ernennung ist unzulässig (§ 8 Abs. 4 BeamtStG)."],
+["Anwärterinnen und Anwärter stehen meist im Beamtenverhältnis auf Widerruf.",true,"Das Beamtenverhältnis auf Widerruf dient dem Vorbereitungsdienst."],
+["Bei einer Abordnung wechselt man dauerhaft die Dienststelle.",false,"Die Abordnung ist vorübergehend – dauerhaft wäre eine Versetzung."],
+["Bei einer Niederschlagung erlischt der Anspruch.",false,"Die Niederschlagung ist verwaltungsintern; der Anspruch bleibt bestehen."],
+["Beim Erlass erlischt der Anspruch.",true,"Der Erlass nach § 59 LHO lässt den Anspruch erlöschen."],
+["Das Haushaltsjahr ist das Kalenderjahr.",true,"§ 4 LHO."],
+["Der Zuschlag geht immer an das billigste Angebot.",false,"Er geht an das wirtschaftlichste Angebot – das beste Preis-Leistungs-Verhältnis."],
+["Hilfe zum Lebensunterhalt gibt es erst nach einem schriftlichen Antrag.",false,"Kenntnisgrundsatz (§ 18 SGB XII): Sie setzt ein, sobald der Träger von der Notlage weiß."],
+["Erwerbsfähige erhalten Bürgergeld statt Hilfe zum Lebensunterhalt.",true,"Erwerbsfähige Leistungsberechtigte fallen unter das SGB II."],
+["Die Eigentümerin eines baufälligen Hauses ist Zustandsstörerin.",true,"Die Gefahr geht von ihrer Sache aus (§ 14 ASOG)."],
+["Nichtstörer dürfen jederzeit in Anspruch genommen werden.",false,"Nur ausnahmsweise im polizeilichen Notstand (§ 16 ASOG)."],
+["Eine Maßnahme muss geeignet, erforderlich und angemessen sein.",true,"Grundsatz der Verhältnismäßigkeit (§ 11 ASOG)."],
+["Aufwendungen werden im Haben gebucht.",false,"Aufwendungen stehen im Soll der Aufwandskonten."],
+["Die Vorsteuer ist eine Verbindlichkeit gegenüber dem Finanzamt.",false,"Die Vorsteuer ist eine Forderung gegenüber dem Finanzamt."],
+["Eine GmbH braucht mindestens 25.000 € Stammkapital.",true,"§ 5 GmbHG."],
+["Kommanditisten haften unbeschränkt mit ihrem Privatvermögen.",false,"Kommanditisten haften nur bis zur Höhe ihrer Einlage."],
+["Inflation bedeutet, dass das Geld an Kaufkraft verliert.",true,"Steigt das Preisniveau, bekommt man für dasselbe Geld weniger."],
+["Berlin hat 16 Bezirke.",false,"Berlin hat 12 Bezirke."],
+["Name und Aktenzeichen eines Antragstellers darf man in ein öffentliches KI-Tool eingeben.",false,"Personenbezogene Daten gehören nicht in öffentliche KI-Tools (Datenschutz)."]
+];
+
+const QR=(function(){
+  const EXP=new Array(512), LOG=new Array(256);
+  (function(){ let x=1; for(let i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=0x11D; } for(let i=255;i<512;i++) EXP[i]=EXP[i-255]; })();
+  const mul=(a,b)=>(a&&b)?EXP[LOG[a]+LOG[b]]:0;
+  function genPoly(n){ let p=[1]; for(let i=0;i<n;i++){ const q=new Array(p.length+1).fill(0);
+    for(let j=0;j<p.length;j++){ q[j]^=p[j]; q[j+1]^=mul(p[j],EXP[i]); } p=q; } return p; }
+  function rsRem(data,n){ const g=genPoly(n), r=new Array(n).fill(0);
+    for(const b of data){ const f=b^r[0]; r.shift(); r.push(0); for(let i=0;i<n;i++) r[i]^=mul(g[i+1],f); } return r; }
+  // [EC-Codewörter je Block, Blöcke Gruppe 1, Daten je Block G1, Blöcke G2, Daten je Block G2]
+  const M=[null,[10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],[16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]];
+  const ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+    (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  function encode(text){
+    const bytes=Array.from(new TextEncoder().encode(text));
+    let ver=1;
+    for(;ver<=10;ver++){ const m=M[ver], cap=m[1]*m[2]+m[3]*m[4]; if(4+(ver<10?8:16)+bytes.length*8<=cap*8) break; }
+    if(ver>10) throw new Error("Text zu lang für den QR-Code");
+    const [ec,b1,d1,b2,d2]=M[ver], cap=b1*d1+b2*d2;
+    const bits=[], push=(v,n)=>{ for(let i=n-1;i>=0;i--) bits.push((v>>>i)&1); };
+    push(4,4); push(bytes.length,ver<10?8:16); bytes.forEach(b=>push(b,8));
+    push(0,Math.min(4,cap*8-bits.length)); while(bits.length%8) bits.push(0);
+    const data=[]; for(let i=0;i<bits.length;i+=8){ let v=0; for(let j=0;j<8;j++) v=(v<<1)|bits[i+j]; data.push(v); }
+    for(let pad=0xEC;data.length<cap;pad^=0xEC^0x11) data.push(pad);
+    const blocks=[]; let k=0;
+    for(let i=0;i<b1;i++){ blocks.push(data.slice(k,k+d1)); k+=d1; }
+    for(let i=0;i<b2;i++){ blocks.push(data.slice(k,k+d2)); k+=d2; }
+    const ecs=blocks.map(b=>rsRem(b,ec)), out=[];
+    for(let i=0;i<Math.max(d1,d2);i++) for(const b of blocks) if(i<b.length) out.push(b[i]);
+    for(let i=0;i<ec;i++) for(const e of ecs) out.push(e[i]);
+    const size=ver*4+17;
+    const mod=[...Array(size)].map(()=>new Array(size).fill(false));
+    const fn=[...Array(size)].map(()=>new Array(size).fill(false));
+    const set=(x,y,v)=>{ mod[y][x]=v; fn[y][x]=true; };
+    for(let i=0;i<size;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+    const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const x=cx+dx,y=cy+dy;
+      if(x<0||y<0||x>=size||y>=size) continue; const d=Math.max(Math.abs(dx),Math.abs(dy)); set(x,y,d!==2&&d!==4); } };
+    finder(3,3); finder(size-4,3); finder(3,size-4);
+    const al=ALIGN[ver];
+    for(let i=0;i<al.length;i++) for(let j=0;j<al.length;j++){
+      if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0)) continue;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(al[i]+dx,al[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    const drawFormat=mask=>{ const dv=(0<<3)|mask; let r=dv; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537);
+      const b=((dv<<10)|r)^0x5412, g=i=>((b>>>i)&1)!==0;
+      for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8));
+      for(let i=9;i<15;i++) set(14-i,8,g(i));
+      for(let i=0;i<8;i++) set(size-1-i,8,g(i));
+      for(let i=8;i<15;i++) set(8,size-15+i,g(i));
+      set(8,size-8,true); };
+    drawFormat(0);
+    if(ver>=7){ let r=ver; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=(ver<<12)|r;
+      for(let i=0;i<18;i++){ const v=((b>>>i)&1)!==0, a=size-11+i%3, c=Math.floor(i/3); set(a,c,v); set(c,a,v); } }
+    let bi=0;
+    for(let right=size-1;right>=1;right-=2){ if(right===6) right=5;
+      for(let vert=0;vert<size;vert++) for(let j=0;j<2;j++){
+        const x=right-j, up=((right+1)&2)===0, y=up?size-1-vert:vert;
+        if(!fn[y][x]&&bi<out.length*8){ mod[y][x]=((out[bi>>>3]>>>(7-(bi&7)))&1)!==0; bi++; } } }
+    const applyMask=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!fn[y][x]&&MASKS[m](x,y)) mod[y][x]=!mod[y][x]; };
+    const penalty=()=>{ let p=0;
+      for(let a=0;a<2;a++) for(let i=0;i<size;i++){ let run=1;
+        for(let j=1;j<size;j++){ const cur=a?mod[j][i]:mod[i][j], prev=a?mod[j-1][i]:mod[i][j-1];
+          if(cur===prev){ run++; if(run===5) p+=3; else if(run>5) p++; } else run=1; } }
+      for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=mod[y][x]; if(c===mod[y][x+1]&&c===mod[y+1][x]&&c===mod[y+1][x+1]) p+=3; }
+      const pat=[1,0,1,1,1,0,1];
+      const at=(a,i,j)=>{ if(j<0||j>=size) return false; return a?mod[j][i]:mod[i][j]; };
+      for(let a=0;a<2;a++) for(let i=0;i<size;i++) for(let j=0;j<=size-7;j++){
+        let ok=true; for(let q=0;q<7;q++) if(at(a,i,j+q)!==!!pat[q]){ ok=false; break; }
+        if(!ok) continue;
+        let before=true, after=true; for(let q=1;q<=4;q++){ if(at(a,i,j-q)) before=false; if(at(a,i,j+6+q)) after=false; }
+        if(before||after) p+=40; }
+      let dark=0; for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(mod[y][x]) dark++;
+      p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10; return p; };
+    let best=0, bestP=Infinity;
+    for(let m=0;m<8;m++){ applyMask(m); drawFormat(m); const p=penalty(); if(p<bestP){ bestP=p; best=m; } applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size,mod};
+  }
+  function svg(text){
+    const {size,mod}=encode(text), q=4, n=size+2*q; let d="";
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(mod[y][x]) d+=`M${x+q} ${y+q}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#14181b"/></svg>`;
+  }
+  return {encode,svg};
+})();
+
+/* ---------- Verbindung Tafel <-> Smartphones: öffentliche MQTT-Broker per WebSocket (kein eigener Server) ---------- */
+const BROKERS=[["wss://demo.tbmq.io:443/mqtt","demo",""],["wss://public.cloud.shiftr.io:443","public","public"],["wss://broker.emqx.io:8084/mqtt"],["wss://broker.hivemq.com:8884/mqtt"]];
+const _te=new TextEncoder(), _td=new TextDecoder();
+function _str(s){ const b=_te.encode(s); return [b.length>>8,b.length&255,...b]; }
+function _pk(h,body){ const v=[]; let n=body.length; do{ let d=n%128; n=Math.floor(n/128); if(n) d|=128; v.push(d); }while(n); return new Uint8Array([h,...v,...body]); }
+class MQ{
+  constructor([url,user,pw],onmsg,onstate){ this.url=url; this.user=user; this.pw=pw; this.onmsg=onmsg; this.onstate=onstate; this.subs=[]; this.ok=false; this.pid=1; this.open(); }
+  open(){
+    let ws; try{ ws=new WebSocket(this.url,"mqtt"); }catch(e){ this.retry(); return; }
+    this.ws=ws; ws.binaryType="arraybuffer"; this.buf=new Uint8Array(0);
+    ws.onopen=()=>{ let f=2; if(this.user) f|=0x80; if(this.pw) f|=0x40;
+      ws.send(_pk(0x10,[..._str("MQTT"),4,f,0,60,..._str("pe"+Math.random().toString(36).slice(2,12)),...(this.user?_str(this.user):[]),...(this.pw?_str(this.pw):[])])); };
+    ws.onmessage=e=>this.data(new Uint8Array(e.data));
+    ws.onclose=ws.onerror=()=>{ if(this.ws!==ws) return; this.ws=null; clearInterval(this.ping); this.set(false); this.retry(); };
+  }
+  retry(){ clearTimeout(this.rt); this.rt=setTimeout(()=>this.open(),3000); }
+  set(ok){ if(this.ok!==ok){ this.ok=ok; this.onstate(); } }
+  data(chunk){
+    const nb=new Uint8Array(this.buf.length+chunk.length); nb.set(this.buf); nb.set(chunk,this.buf.length); this.buf=nb;
+    for(;;){
+      if(this.buf.length<2) return;
+      let len=0, mul=1, i=1, d;
+      do{ if(i>=this.buf.length) return; d=this.buf[i++]; len+=(d&127)*mul; mul*=128; }while(d&128);
+      if(this.buf.length<i+len) return;
+      const h=this.buf[0], body=this.buf.slice(i,i+len); this.buf=this.buf.slice(i+len);
+      const type=h>>4;
+      if(type===2){ if(body[1]===0){ this.set(true); this.subs.forEach(t=>this.sendSub(t)); clearInterval(this.ping);
+          this.ping=setInterval(()=>this.raw(new Uint8Array([0xC0,0])),30000); } else this.ws.close(); }
+      else if(type===3){ const tl=(body[0]<<8)|body[1]; let off=2+tl; if((h>>1)&3) off+=2;
+        this.onmsg(_td.decode(body.slice(2,2+tl)),_td.decode(body.slice(off))); }
+    }
+  }
+  sub(t){ if(!this.subs.includes(t)){ this.subs.push(t); if(this.ok) this.sendSub(t); } }
+  sendSub(t){ const id=(this.pid++%65535)+1; this.raw(_pk(0x82,[id>>8,id&255,..._str(t),0])); }
+  pub(t,p,retain){ if(this.ok) this.raw(_pk(0x30|(retain?1:0),[..._str(t),..._te.encode(p)])); }
+  raw(a){ try{ this.ws.send(a); }catch(e){} }
+}
+const Net={
+  on:false, room:null, base:"", list:[], seen:new Set(), onmsg:null, onstate:null,
+  start(room){ this.room=room; this.base="blitz/v1/"+room+"/";
+    this.list=BROKERS.map(u=>new MQ(u,(t,p)=>this.recv(t,p),()=>{ this.on=this.list.some(b=>b.ok); if(this.onstate) this.onstate(this.on); })); },
+  sub(t){ this.list.forEach(b=>b.sub(this.base+t)); },
+  pub(t,msg,retain){ msg.i=Math.random().toString(36).slice(2,11); const s=JSON.stringify(msg); this.list.forEach(b=>b.pub(this.base+t,s,retain)); },
+  recv(t,p){ let m; try{ m=JSON.parse(p); }catch(e){ return; }
+    if(!m||!m.i||this.seen.has(m.i)) return; this.seen.add(m.i); if(this.seen.size>2000) this.seen=new Set([m.i]);
+    if(this.onmsg) this.onmsg(t.slice(this.base.length),m); },
+  send(to,msg){ if(to==="board") this.pub("p",msg,false); else this.pub(to==="all"?"b/all":"b/t"+to,msg,true); }
+};
+
+
+
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const L=["A","B","C","D"];
+const ONLINE=/^https?:$/.test(location.protocol);
+const MODES={
+  duell:{name:"Paragraphen-Duell",sub:"Scannt den QR-Code, gebt euren Namen ein und wählt Team Rot oder Team Blau.",time:30},
+  buch:{name:"Buchungssatz-Blitz",sub:"Scannt den QR-Code und gebt euren Namen ein. Richtig und schnell bringt die meisten Punkte.",time:25},
+  rf:{name:"Richtig oder falsch?",sub:"Scannt den QR-Code und gebt euren Namen ein. Richtig und schnell bringt die meisten Punkte.",time:15}
+};
+const TEAM={r:"Team Rot",b:"Team Blau"};
+
+/* Ton */
+let actx=null,sound=true;
+function ac(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==="suspended")actx.resume();return actx}
+function tone(f,d,o={}){const a=ac();if(!a||!sound)return;const t=a.currentTime+(o.at||0),g=a.createGain(),s=a.createOscillator();s.type=o.type||"sine";s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
+const SFX={
+  start(){[523,659,784,1046].forEach((f,i)=>tone(f,.18,{type:"square",vol:.06,at:i*.08}))},
+  tick(){tone(1200,.05,{type:"square",vol:.04})},
+  pick(){tone(880,.06,{type:"triangle",vol:.06})},
+  zap(){tone(1800,.25,{type:"sawtooth",vol:.07,to:300})},
+  right(){[660,880,1320].forEach((f,i)=>tone(f,.22,{type:"triangle",vol:.1,at:i*.09}))},
+  wrong(){tone(220,.4,{type:"sawtooth",vol:.08,to:110})},
+  fanfare(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.25,{type:"square",vol:.06,at:i*.13}))}
+};
+
+/* Zustand */
+const players=new Map(); // id -> {id,name,team,score,hits}
+let G={mode:null,screen:"title",N:10};
+let ROOM=null,lastMsg=null,syncT=null;
+
+function show(id){["p-title","p-lobby","p-play","p-end"].forEach(p=>$(p).hidden=p!==id);G.screen=id.slice(2);sync()}
+function ov(h){$("ovc").innerHTML=h;$("ov").hidden=false}
+function closeOv(){$("ov").hidden=true}
+
+function toTitle(){clearInterval(G.tId);clearTimeout(G.dT);closeOv();G={mode:null,screen:"title",N:G.N||10};players.forEach(p=>{p.score=0;p.hits=0});show("p-title")}
+
+function openLobby(mode){
+  ac();G.mode=mode;const M=MODES[mode];
+  $("lobH").textContent=M.name;$("lobSub").textContent=ONLINE?M.sub:"Ohne Handy-Verbindung: Die Antworten werden an der Tafel angetippt.";
+  $("qr").innerHTML=ONLINE&&ROOM?QR.svg(joinURL()):"";$("qr").hidden=!ONLINE;
+  lobbyList();show("p-lobby");
+}
+function joinURL(){return location.origin+location.pathname.replace(/[^/]*$/,"")+"handy.html?join="+ROOM}
+function lobbyList(){
+  const p=[...players.values()];$("cnt").textContent=p.length;
+  $("names").innerHTML=p.length?p.map(x=>`<span class="${G.mode==="duell"?x.team||"":""}">${esc(x.name)}</span>`).join(""):'<span class="mute" style="background:none">Noch niemand dabei …</span>';
+  const t=$("tcnt");t.hidden=G.mode!=="duell";
+  if(G.mode==="duell"){const r=p.filter(x=>x.team==="r").length,b=p.filter(x=>x.team==="b").length,o=p.length-r-b;
+    t.innerHTML=`<div style="background:rgba(255,77,94,.25);color:#ffc2c9">Rot: ${r}</div><div style="background:rgba(63,163,255,.25);color:#bfe0ff">Blau: ${b}</div>${o?`<div class="mute">ohne Team: ${o}</div>`:""}`}
+}
+
+/* Runden */
+function makeQs(){
+  const src=G.mode==="duell"?DUELL:G.mode==="buch"?BUCH:RF;
+  return shuffle(src.slice()).slice(0,G.N).map(x=>{
+    if(G.mode==="rf")return{t:x[0],a:["Richtig","Falsch"],c:x[1]?0:1,e:x[2]};
+    const o=shuffle([0,1,2,3]);return{t:x[0],a:o.map(k=>x[1][k]),c:o.indexOf(0),e:x[2]}});
+}
+function startGame(){
+  ac();G.N=Math.min(G.N,(G.mode==="duell"?DUELL:G.mode==="buch"?BUCH:RF).length);
+  G.qs=makeQs();G.i=-1;G.ts={r:0,b:0};players.forEach(p=>{p.score=0;p.hits=0});
+  SFX.start();show("p-play");nextRound();
+}
+function cur(){return G.qs[G.i]}
+function nextRound(){
+  clearTimeout(G.dT);G.i++;if(G.i>=G.qs.length){endGame();return}
+  const q=cur();G.phase="ask";G.picks=new Map();G.out=new Set();G.win=null;G.firstOk=false;G.manual=players.size===0;
+  $("mMode").textContent=MODES[G.mode].name;$("mRound").textContent=`Runde ${G.i+1} von ${G.qs.length}`;
+  const qe=$("q");qe.textContent=q.t;qe.classList.remove("pop");void qe.offsetWidth;qe.classList.add("pop");
+  const an=$("ans");an.className="ans"+(G.mode==="rf"?" rf":"")+(G.manual?" manual":"");
+  an.innerHTML=q.a.map((t,k)=>`<button class="a" data-k="${k}"><span class="l">${L[k]}</span><span>${esc(t)}</span><span class="n"></span></button>`).join("");
+  $("note").hidden=true;SFX.zap();
+  G.tLeft=MODES[G.mode].time;G.tEnd=Date.now()+G.tLeft*1000;tick();clearInterval(G.tId);G.tId=setInterval(tick,250);
+  ctl();side();sync();
+}
+function tick(){
+  const left=Math.max(0,(G.tEnd-Date.now())/1000),f=left/MODES[G.mode].time;
+  $("tbar").style.transform=`scaleX(${f})`;$("timer").classList.toggle("low",left<=5);
+  const s=Math.ceil(left);if(s!==G.tLeft){G.tLeft=s;if(s<=5&&s>0)SFX.tick()}
+  if(left<=0&&G.phase==="ask")reveal();
+}
+function onPick(m){
+  if(G.phase!=="ask"||m.qi!==G.i||!(m.k>=0&&m.k<cur().a.length))return;
+  const p=players.get(m.id);if(!p||G.picks.has(m.id))return;
+  if(G.mode==="duell"&&!p.team)return;
+  const ms=Math.max(0,Math.min(+m.ms||0,MODES[G.mode].time*1000));
+  G.picks.set(m.id,{k:m.k,ms});SFX.pick();
+  if(G.mode==="duell"){
+    if(m.k!==cur().c)G.out.add(m.id);
+    else if(!G.firstOk){G.firstOk=true;G.dT=setTimeout(reveal,800)} // kurz warten: Handy-Zeit entscheidet
+    if([...players.values()].filter(x=>x.team).every(x=>G.picks.has(x.id)))setTimeout(()=>{if(G.phase==="ask")reveal()},500);
+  }else if(G.picks.size>=players.size)setTimeout(()=>{if(G.phase==="ask")reveal()},500);
+  ctl();side();sync();
+}
+function reveal(manualK){
+  if(G.phase!=="ask")return;G.phase="show";clearInterval(G.tId);clearTimeout(G.dT);
+  const q=cur(),T=MODES[G.mode].time*1000;
+  const btn=[...$("ans").children];btn.forEach((b,k)=>{b.classList.toggle("right",k===q.c);b.classList.toggle("dim",k!==q.c)});
+  const cnt=q.a.map((_,k)=>[...G.picks.values()].filter(x=>x.k===k).length);
+  if(G.picks.size)btn.forEach((b,k)=>b.querySelector(".n").textContent=cnt[k]?cnt[k]+(cnt[k]===1?" Person":" Personen"):"");
+  let ok=0;const res={};
+  if(G.mode==="duell"){
+    let best=null;G.picks.forEach((x,id)=>{if(x.k===q.c&&(!best||x.ms<best.ms))best={id,ms:x.ms}});
+    G.picks.forEach((x,id)=>{if(x.k===q.c)ok++});
+    if(best){const p=players.get(best.id);if(p){G.ts[p.team]++;p.hits++;p.score++;G.win={id:p.id,name:p.name,team:p.team,ms:best.ms}}}
+  }else{
+    G.picks.forEach((x,id)=>{const p=players.get(id);if(!p)return;const r=x.k===q.c;let g=0;if(r){ok++;g=100+Math.round(100*Math.max(0,1-x.ms/T));p.score+=g}res[id]={ok:r,gain:g,pick:x.k}});
+  }
+  q.ok=ok;q.tot=G.picks.size;G.res=res;
+  const n=$("note");n.className="note"+(G.win?" win":"");
+  if(G.manual&&manualK!=null){btn[manualK].classList.remove("dim");n.innerHTML=`<b>${manualK===q.c?"Richtig!":"Leider falsch."}</b> ${esc(q.e)}`}
+  else if(G.mode==="duell")n.innerHTML=G.win?`<b>⚡ ${esc(G.win.name)} holt den Punkt für ${TEAM[G.win.team]}</b> (${(G.win.ms/1000).toFixed(1).replace(".",",")} s) – ${esc(q.e)}`:`<b>Kein Punkt in dieser Runde.</b> ${esc(q.e)}`;
+  else n.innerHTML=`<b>${ok} von ${G.picks.size} richtig.</b> ${esc(q.e)}`;
+  n.hidden=false;(ok||G.win||(G.manual&&manualK===q.c))?SFX.right():SFX.wrong();
+  document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash");
+  ctl();side(true);sync();
+}
+function ctl(){
+  const a=$("b-act");$("b-qr").hidden=!ONLINE;
+  if(G.phase==="ask"){a.textContent=G.manual?"Auflösen":"Auflösen";const tot=G.mode==="duell"?[...players.values()].filter(x=>x.team).length:players.size;
+    $("st").innerHTML=G.manual?"Antwort an der Tafel antippen":`Eingeloggt: <b>${G.picks.size} / ${tot}</b>`}
+  else{a.textContent=G.i+1>=G.qs.length?"Zum Ergebnis →":"Nächste Runde →";$("st").textContent=""}
+}
+function rankList(){const s=[...players.values()].sort((a,b)=>b.score-a.score);const r={};s.forEach((p,i)=>r[p.id]=i&&p.score===s[i-1].score?r[s[i-1].id]:i+1);return{s,r}}
+function side(bump){
+  const el=$("side");
+  if(G.mode==="duell"){
+    const tr=[...players.values()].filter(x=>x.team==="r").length,tb=[...players.values()].filter(x=>x.team==="b").length;
+    const hits=[...players.values()].filter(p=>p.hits).sort((a,b)=>b.hits-a.hits).slice(0,5);
+    el.innerHTML=`<h3>Spielstand</h3><div class="vs"><div class="tm r ${bump&&G.win&&G.win.team==="r"?"bump":""}"><span>Team Rot<small>${tr} Personen</small></span><b>${G.ts.r}</b></div><div class="tm b ${bump&&G.win&&G.win.team==="b"?"bump":""}"><span>Team Blau<small>${tb} Personen</small></span><b>${G.ts.b}</b></div></div>${hits.length?`<h3 style="margin-top:8px">Schnellste Hände</h3>${hits.map((p,i)=>`<div class="rk"><span>${i+1}</span><span class="nm">${esc(p.name)}</span><span class="p">${p.hits}</span></div>`).join("")}`:""}`;
+  }else{
+    const {s}=rankList();
+    el.innerHTML=`<h3>Rangliste</h3>${s.length?s.slice(0,10).map((p,i)=>`<div class="rk"><span>${i+1}</span><span class="nm">${esc(p.name)}</span><span class="p">${p.score}</span></div>`).join(""):'<p class="mute">Niemand am Handy dabei – die Klasse antwortet gemeinsam.</p>'}`;
+  }
+}
+function endGame(){
+  clearInterval(G.tId);G.phase="end";const e=$("p-end");
+  if(G.mode==="duell"){
+    const w=G.ts.r===G.ts.b?null:G.ts.r>G.ts.b?"r":"b";
+    const hits=[...players.values()].filter(p=>p.hits).sort((a,b)=>b.hits-a.hits).slice(0,3);
+    e.innerHTML=`<h2>Endstand</h2><div class="big"><span style="color:var(--red)">${G.ts.r}</span> : <span style="color:var(--blue)">${G.ts.b}</span></div><h1 style="color:${w==="r"?"var(--red)":w==="b"?"var(--blue)":"var(--volt)"}">${w?TEAM[w]+" gewinnt!":"Unentschieden!"}</h1>${hits.length?`<p class="rest">Schnellste Hände: ${hits.map(p=>`${esc(p.name)} (${p.hits})`).join(" · ")}</p>`:""}`;
+  }else{
+    const {s}=rankList(),top=s.slice(0,3),ord=top.length===3?[1,0,2]:top.length===2?[1,0]:[0],H=[100,72,52],C=["#ffd43b","#d7e0ef","#e8955a"];
+    e.innerHTML=`<h2>Siegerehrung</h2>${top.length?`<div class="podium" style="grid-template-columns:repeat(${ord.length},minmax(0,1fr))">${ord.map(r=>`<div class="pod"><div class="who">${esc(top[r].name)}</div><div class="pts">${top[r].score} Punkte</div><div class="blk" style="background:${C[r]};height:${H[r]}%">${r+1}</div></div>`).join("")}</div>${s.length>3?`<p class="rest">${s.slice(3).map((p,i)=>`${i+4}. ${esc(p.name)} (${p.score})`).join(" · ")}</p>`:""}`:'<p class="mute">Gespielt ohne Handys – gut gemacht, Klasse!</p>'}`;
+  }
+  e.innerHTML+=`<div class="row" style="justify-content:center"><button class="ghost" id="b-aw">Auswertung für die Lehrkraft</button><button class="cta" id="b-again">Nochmal spielen</button></div>`;
+  $("b-aw").onclick=auswert;$("b-again").onclick=()=>openLobby(G.mode);
+  SFX.fanfare();show("p-end");
+}
+function auswert(){
+  const done=G.qs.filter(q=>q.tot),bad=done.filter(q=>q.ok<q.tot).sort((a,b)=>a.ok/a.tot-b.ok/b.tot).slice(0,3);
+  ov(`<h2>Auswertung</h2>${bad.length?`<p class="mute">Diese Runden hatten die meisten falsch – gut zum Wiederholen:</p>${bad.map(q=>`<div class="aw"><b>${Math.round((q.tot-q.ok)/q.tot*100)} % falsch</b><div>${esc(q.t)}</div><div class="ok">Richtig: ${esc(q.a[q.c])}</div></div>`).join("")}`:`<p>${done.length?"Alles richtig – stark!":"Keine Handy-Antworten vorhanden."}</p>`}<div class="row" style="justify-content:flex-end"><button class="cta" id="b-ovx">Schließen</button></div>`);
+  $("b-ovx").onclick=closeOv;
+}
+
+/* Handys */
+function state(){
+  const m={t:"state",ids:[...players.keys()],game:G.mode,teams:{}};
+  players.forEach(p=>{if(p.team)m.teams[p.id]=p.team});
+  if(G.screen==="lobby"){m.mode="lobby";return m}
+  if(G.screen==="play"){
+    m.mode="game";m.qi=G.i;m.N=G.qs.length;m.phase=G.phase;m.n=players.size;
+    if(G.phase==="ask"){m.a=cur().a;m.locked=[...G.picks.keys()];m.out=[...G.out]}
+    else{const {r}=rankList();m.c=cur().c;m.ts=G.ts;m.win=G.win;m.res={};players.forEach(p=>{const x=G.res&&G.res[p.id],pk=G.picks.get(p.id);m.res[p.id]={ok:pk?pk.k===cur().c:false,gain:x?x.gain:0,pick:pk?pk.k:null,score:p.score,rank:r[p.id]}})}
+    return m;
+  }
+  if(G.screen==="end"){const {r}=rankList();m.mode="end";m.n=players.size;m.ts=G.ts;m.res={};players.forEach(p=>m.res[p.id]={score:p.score,rank:r[p.id],hits:p.hits});return m}
+  m.mode="idle";return m;
+}
+function sync(){if(!ONLINE||!ROOM)return;clearTimeout(syncT);syncT=setTimeout(()=>{const m=state(),k=JSON.stringify(m);if(k!==lastMsg){lastMsg=k;Net.send("all",m)}},60)}
+function onMsg(m){
+  if(!m||typeof m.id!=="string")return;
+  if(m.t==="need"){lastMsg=null;sync();return}
+  if(m.t==="join"){
+    const name=String(m.name||"").trim().slice(0,24)||"Gast",team=m.team==="r"||m.team==="b"?m.team:null;
+    const p=players.get(m.id);
+    if(!p)players.set(m.id,{id:m.id,name,team,score:0,hits:0});
+    else{p.name=name;if(team)p.team=team}
+    if(G.screen==="lobby")lobbyList();if(G.screen==="play"){ctl();side()}
+    sync();return;
+  }
+  if(m.t==="pick")onPick(m);
+}
+
+/* Bedienung */
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>openLobby(b.dataset.mode));
+$("b-back").onclick=toTitle;$("h-home").onclick=()=>{if(G.screen==="play")ov(`<h2>Runde abbrechen?</h2><p>Der Spielstand geht verloren.</p><div class="row" style="justify-content:flex-end"><button class="ghost" id="b-no">Weiterspielen</button><button class="cta" id="b-yes">Zum Start</button></div>`),$("b-no").onclick=closeOv,$("b-yes").onclick=toTitle;else toTitle()};
+$("b-go").onclick=startGame;
+$("c-n").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.N=+b.dataset.v;[...$("c-n").children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("b-act").onclick=()=>{if(G.phase==="ask")reveal();else if(G.phase==="show")nextRound()};
+$("ans").onclick=e=>{const b=e.target.closest(".a");if(b&&G.manual&&G.phase==="ask")reveal(+b.dataset.k)};
+$("b-qr").onclick=()=>{ov(`<h2 style="text-align:center">Mitspielen</h2><div class="qrbig">${QR.svg(joinURL())}</div><p class="mute" style="text-align:center">Mit der Handy-Kamera scannen und den Namen eintippen.</p><div class="row" style="justify-content:center"><button class="cta" id="b-ovx">Schließen</button></div>`);$("b-ovx").onclick=closeOv};
+$("h-snd").onclick=e=>{sound=!sound;e.currentTarget.setAttribute("aria-pressed",sound);e.currentTarget.textContent=sound?"Ton an":"Ton aus"};
+$("h-fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&G.screen==="play"&&$("ov").hidden&&e.target===document.body){e.preventDefault();$("b-act").click()}});
+
+if(ONLINE){
+  try{ROOM=sessionStorage.getItem("blitz-room")}catch(e){}
+  if(!ROOM){ROOM=Array.from({length:8},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");try{sessionStorage.setItem("blitz-room",ROOM)}catch(e){}}
+  Net.onmsg=(t,m)=>{if(t==="p")onMsg(m)};Net.onstate=c=>{if(c){lastMsg=null;sync()}};
+  Net.start(ROOM);Net.sub("p");
+}else $("offNote").hidden=false;
+show("p-title");
+}
+</script>
+</body>
+</html>
