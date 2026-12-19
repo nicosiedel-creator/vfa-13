@@ -110,6 +110,11 @@ svg.ic{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;str
 .timer.paused .tnum{font-size:20px;letter-spacing:2px;color:#c9cdd0}
 
 #case{position:absolute;left:40px;top:168px;width:900px;height:572px;display:flex;flex-direction:column;overflow:hidden}
+#nextBar{margin-top:14px;flex:none;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 20px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);position:relative;overflow:hidden;font-size:21px;color:#eef0ec}
+#nextBar .tx{flex:1;line-height:1.25}#nextBar .tx b{font-weight:700}#nextBar .tx small{display:block;color:#aab4ae;font-size:16px;margin-top:2px}
+#nextBar .btn{min-height:50px;padding:0 20px;font-size:18px;white-space:nowrap}
+#nextBar .bar{position:absolute;left:0;bottom:0;height:4px;background:#8fc4a4;transition:width 1s linear}
+#nextBar.discuss{border-color:#e0a33a;background:rgba(224,163,58,.12)}
 #opts{position:absolute;left:960px;top:168px;width:920px;height:572px;padding:22px 26px;display:flex;flex-direction:column}
 .cardhd{display:flex;align-items:center;gap:14px;white-space:nowrap;padding:16px 26px;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.09));border-bottom:1px solid rgba(0,0,0,.12);font-size:19px;color:var(--ink2);font-weight:600;letter-spacing:.3px}
 .cardhd .cat{margin-left:auto;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:#6d5442;border:1px solid rgba(109,84,66,.4);padding:5px 12px;border-radius:4px}
@@ -888,6 +893,7 @@ const curR = ()=>S.rounds[S.r];
 const curSt= ()=>curR().c.stages[curR().si];
 
 function nextRound(){
+  clearAdv(); VO.stop();
   S.r++;
   if(S.r>=S.rounds.length){ endGame(); return; }
   const st=curSt();
@@ -1112,9 +1118,47 @@ function reveal(){ VO.stop();
   if(R.si===0 && R.c.stages.length>1) S.branch[R.c.id]= delta<=0 ? "good":"bad";
   S.rstats.push({n:S.r+1,cat:R.c.cat,best:bestCount,total:S.teams.length});
   renderAll(true);
+  startAdvance();
+}
+
+/* ---------- Automatisch weiter nach dem Aufdecken ---------- */
+const ADV_READ=25, ADV_AFTER_VOICE=15;
+function clearAdv(){ const c=S&&S.cur; if(c&&c.adv){ clearInterval(c.adv.t); } }
+function startAdvance(){
+  const c=S.cur; clearAdv(); c.adv={mode:"read",left:0,total:0,t:null}; renderAdv();
+  const st=curSt(), bi=st.options.findIndex(o=>o.q==="best");
+  const r=S.r;
+  const go=()=>{ if(S&&S.cur===c&&S.r===r&&c.phase==="reveal"&&c.adv.mode==="read") beginCount(VO.on?ADV_AFTER_VOICE:ADV_READ); };
+  if(VO.on){
+    const parts=[{t:`Die professionellste Antwort war ${L[bi]}.`,g:"n",pause:500}];
+    if(st.why) parts.push({t:st.why,g:"n",pause:700});
+    parts.push({t:"Möchte ein Team seine Antwort begründen?",g:"n"});
+    VO.play(parts,go);
+  } else go();
+}
+function beginCount(n){
+  const c=S.cur; c.adv.mode="count"; c.adv.left=n; c.adv.total=n; renderAdv();
+  c.adv.t=setInterval(()=>{
+    if(!S||S.cur!==c||c.phase!=="reveal"){ clearInterval(c.adv.t); return; }
+    if($("#overlay").classList.contains("on")) return;
+    c.adv.left--; renderAdv();
+    if(c.adv.left<=0){ clearInterval(c.adv.t); nextRound(); }
+  },1000);
+}
+function setDiscuss(){ const c=S.cur; if(!c.adv||c.adv.mode==="discuss") return; clearAdv(); VO.stop(); c.adv.mode="discuss"; renderAdv(); }
+function renderAdv(){
+  const el=$("#nextBar"), c=S&&S.cur; if(!el||!c||!c.adv) return;
+  const last=S.r+1>=S.rounds.length, nxt=last?"Zum Ergebnis →":"Weiter →";
+  el.className=c.adv.mode==="discuss"?"discuss":"";
+  if(c.adv.mode==="discuss") el.innerHTML=`<div class="tx"><b>Begründung läuft</b><small>Überzeugt eine Begründung, gebt dem Team unten den Begründungs-Bonus.</small></div><button class="btn primary" id="advNext">${nxt}</button>`;
+  else if(c.adv.mode==="read") el.innerHTML=`<div class="tx"><b>Auswertung wird vorgelesen …</b><small>Danach geht es automatisch weiter.</small></div><button class="btn" id="advYes">Begründen</button><button class="btn primary" id="advNext">${nxt}</button>`;
+  else el.innerHTML=`<div class="tx"><b>Möchte ein Team seine Antwort begründen?</b><small>${last?"Ergebnis":"Nächste Runde"} automatisch in ${c.adv.left} s</small></div><button class="btn" id="advYes">Ja, begründen</button><button class="btn primary" id="advNext">${nxt}</button><i class="bar" style="width:${c.adv.total?100*c.adv.left/c.adv.total:0}%"></i>`;
+  const y=$("#advYes"); if(y) tap(y,setDiscuss);
+  tap($("#advNext"),()=>{ clearAdv(); VO.stop(); mainAction(); });
 }
 function toggleBonus(ti){
   const c=S.cur; if(c.phase!=="reveal") return;
+  setDiscuss();
   const t=S.teams[ti];
   if(c.bonus[ti]){ c.bonus[ti]=false; t.score--; t.st.bonus--; } else { c.bonus[ti]=true; t.score++; t.st.bonus++; }
   renderTeams(); bump(ti);
@@ -1220,7 +1264,8 @@ function renderOpts(){
     h+=`<div class="opt ${rev?"rev q-"+o.q:""}"><div class="ol">${L[i]}</div><div><div class="ot">${optText(i)}</div>${meta}</div></div>`;
   });
   h+="</div>";
-  $("#opts").innerHTML=h; fit($("#olist"),rev?22:23,16);
+  if(rev) h+=`<div id="nextBar"></div>`;
+  $("#opts").innerHTML=h; if(rev) renderAdv(); fit($("#olist"),rev?22:23,16);
 }
 function renderTeams(){
   const box=$("#teams"), c=S.cur; box.innerHTML="";
@@ -1290,7 +1335,7 @@ function openMenu(){
 /* =========================================================
    ABSCHLUSS
    ========================================================= */
-function endGame(){ VO.stop();
+function endGame(){ VO.stop(); clearAdv();
   const ranked=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score||b.st.best-a.st.best);
   show("end");
   const played=S.rstats.length;
