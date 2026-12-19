@@ -382,6 +382,7 @@ body.phone #phone{display:flex;flex-direction:column;position:fixed;inset:0;over
       <div class="lbl">Anzahl Teams</div>
       <div class="seg" id="segTeams"><button data-v="3">3 Teams</button><button data-v="4">4 Teams</button></div>
       <div id="voteBox" hidden><div class="lbl">Abstimmung</div><div class="seg" id="segVote"><button data-v="0">An der Tafel</button><button data-v="1">Mit Handys</button></div></div>
+      <div id="voiceInfo" style="margin-top:14px;font-size:14px;opacity:.7"></div>
       <div class="go">
         <button class="btn" id="btnFull">
           <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
@@ -1092,7 +1093,21 @@ const VO=(function(){
     voices.f=best(vs.filter(v=>F.test(v.name)&&!M.test(v.name)))||best(vs.slice());
     voices.m=best(vs.filter(v=>M.test(v.name)))||voices.f;
     voices.all=vs.slice().sort((x,y)=>nat(y)-nat(x));
-    voices.n=voices.all.find(v=>v!==voices.f&&v!==voices.m)||voices.m||voices.f; }
+    voices.n=voices.all.find(v=>v!==voices.f&&v!==voices.m)||voices.m||voices.f;
+    const natv=vs.filter(v=>/natural/i.test(v.name));
+    const NF=/Katja|Amala|Seraphina|Ingrid|Leni|Louisa|Elke|Gisela|Klarissa|Maja|Tanja|Vicki/i, NM=/Conrad|Killian|Florian|Jonas|Jan\b|Bernd|Christoph|Kasper|Kai\b|Ralf/i;
+    const byName=(re,list)=>list.filter(v=>re.test(v.name));
+    const nf=byName(NF,natv).filter(v=>/de-DE/i.test(v.lang)).concat(byName(NF,natv).filter(v=>!/de-DE/i.test(v.lang)));
+    const nm=byName(NM,natv).filter(v=>/de-DE/i.test(v.lang)).concat(byName(NM,natv).filter(v=>!/de-DE/i.test(v.lang)));
+    if(nf.length&&nm.length){
+      const pick=(l,re)=>l.find(v=>re.test(v.name))||l[0];
+      NV={ansF:pick(nf,/Katja/i), ansM:pick(nm,/Conrad/i)};
+      NV.pf=nf.filter(v=>v!==NV.ansF); if(!NV.pf.length) NV.pf=[NV.ansF];
+      NV.pm=nm.filter(v=>v!==NV.ansM); if(!NV.pm.length) NV.pm=[NV.ansM];
+      NV.narr=nf.find(v=>/Seraphina/i.test(v.name))||NV.pf[0];
+    } else NV=null;
+    const vi=document.getElementById("voiceInfo"); if(vi) vi.textContent=NV?("🎙 Natürliche Microsoft-Stimmen aktiv ("+[NV.ansF,NV.ansM].map(v=>v.name.split(" ")[1]).join(", ")+" …)"):"🎙 Standard-Stimmen (für natürliche Stimmen in Microsoft Edge öffnen)"; }
+  let NV=null;
   if(OK){ load(); try{ speechSynthesis.onvoiceschanged=load; }catch(e){} }
   const FEM=/\bFrau\b|\b(Martina|Sandra|Anna|Petra|Julia|Lena|Leonie|Sabine|Claudia|Monika|Andrea|Katrin|Kerstin|Nicole|Stefanie|Susanne|Maria|Marie|Laura|Sarah|Lisa|Eva|Heidi|Melanie|Jana|Nina|Sophie|Anja|Birgit|Ute|Karin|Gabriele|Christina|Jasmin|Ayşe|Ayse|Fatma|Elif|Svenja|Katharina|Lea|Emma|Mia|Hannah|Kollegin|Leiterin|Sachgebietsleiterin)\b/;
   function gender(name){ return FEM.test(name||"")?"f":"m"; }
@@ -1121,15 +1136,16 @@ const VO=(function(){
     if(!it.v&&it.g==="n"&&it.pitch==null&&(voices.n===voices.f||voices.n===voices.m)) u.pitch=1.0;
     let done=false; const fin=()=>{ if(done) return; done=true; setTimeout(()=>next(my),it.pause||120); };
     u.onend=fin; u.onerror=fin;
-    guard=setTimeout(fin, it.t.length*95+2500);
+    guard=setTimeout(fin, it.t.length*(NV?140:95)+4000);
     speechSynthesis.speak(u);
   }
   function play(parts,onDone){
     stop(); if(!on||!parts.length){ if(onDone) onDone(); return; }
-    queue=[]; parts.forEach(p=>{ const t=clean(p.t); if(!t) return;
+    queue=[]; parts.forEach(p=>{ const t=clean(String(p.t).replace(/<br\s*\/?>/gi,". ")); if(!t) return;
       const tts=sentences(t).map((x,i,a)=>({t:x,g:p.g,v:p.v,pitch:p.pitch,rate:p.rate,opt:p.opt,pause:i===a.length-1?(p.pause||380):90}));
       const k=p.raw!=null?djb2(p.raw):null;
-      if(k&&AUD.has(k)){ const a=new Audio("audio/"+k+".mp3"); a.preload="auto"; queue.push({audio:a,opt:p.opt,pause:p.pause,fb:tts}); }
+      if(NV){ queue.push({t:t.replace(/(?:\bAW:\s*)+/g,""),g:p.g,v:p.v||(p.g==="n"?NV.narr:null),pitch:p.pitch!=null?p.pitch:1,rate:p.rate!=null?p.rate:1,opt:p.opt,pause:p.pause||250}); }
+      else if(k&&AUD.has(k)){ const a=new Audio("audio/"+k+".mp3"); a.preload="auto"; queue.push({audio:a,opt:p.opt,pause:p.pause,fb:tts}); }
       else if("speechSynthesis" in window) queue.push(...tts); });
     cb=onDone||null; gen++; pill(true); try{ speechSynthesis.cancel(); }catch(e){}
     const my=gen; setTimeout(()=>next(my),60);
@@ -1147,6 +1163,7 @@ const VO=(function(){
   function answerVoice(g,text){
     const same=voices.f===voices.m;
     let v=voices[g]||voices.n, pitch=same?(g==="f"?1.18:.84):1, rate=1;
+    if(NV){ v=g==="f"?NV.ansF:NV.ansM; pitch=1; }
     const t=text||"", tone=
       /verstehe|tut mir leid|Gerne|hast recht|ärgern|Liebe Kolleg|melde mich|Damit es genau passt|Bitte senden|Hast du heute/i.test(t)?"warm":
       /geht Sie gar nichts|Nicht mein Problem|Sicherheitsdienst|letzte Mal|empfindlich|Hätten Sie|in diesem Ton|unmöglich|furchtbar|Wie bereits|längst|Hätten Sie auch|unverschämt|!!!/i.test(t)?"hart":
@@ -1155,17 +1172,21 @@ const VO=(function(){
       /hingewiesen|erfolgen|gemäß|umgehend|Mitwirkung/i.test(t)?"amtlich":
       /!/.test(t)?"hart":"neutral";
     const M={warm:[1.04,.92],hart:[.9,1.12],abweisend:[.95,1.06],locker:[1.06,1.04],amtlich:[.94,.9],neutral:[1,1]}[tone];
+    if(NV) return {v,pitch:1,rate:{warm:.96,hart:1.08,abweisend:1.03,locker:1.06,amtlich:.97,neutral:1}[tone],tone};
     return {v,pitch:+(pitch*M[0]).toFixed(2),rate:M[1],tone};
   }
-  return {play,stop,skip,set,gender,answerVoice,get on(){return on},get reading(){return reading},OK};
+  function personVoice(id,g){ if(!NV) return null; const l=g==="f"?NV.pf:NV.pm; let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))>>>0; return l[h%l.length]; }
+  function narrVoice(){ return NV?NV.narr:null; }
+  return {play,stop,skip,set,gender,answerVoice,personVoice,narrVoice,get natural(){return !!NV},get on(){return on},get reading(){return reading},OK};
 })();
 function caseScript(){
   const R=curR(), c=R.c, k=c.card, st=curSt(), out=[];
   const g=k.type==="mail"?VO.gender(k.from):k.person?VO.gender(k.person.name+" "+(k.person.role||"")):"m";
   const ag=g==="f"?"m":"f"; // Antworten: andere Stimme als das Gegenüber
   if(R.si===0){
-    if(k.type==="mail") k.body.forEach(p=>out.push({t:p,raw:p,g,pause:300}));
-    else (k.lines||[]).filter(l=>l.w==="them").forEach(l=>out.push({t:l.t,raw:l.t,g,pause:300}));
+    const pv=VO.personVoice(c.id,g);
+    if(k.type==="mail") k.body.forEach(p=>out.push({t:p,raw:p,g,v:pv,pause:300}));
+    else (k.lines||[]).filter(l=>l.w==="them").forEach(l=>out.push({t:l.t,raw:l.t,g,v:pv,pause:300}));
     if(out.length) out[out.length-1].pause=800;
   }
   st.options.forEach((o,i)=>{
@@ -1257,7 +1278,7 @@ function showReaction(cb){
     <div class="bubble paper">${txt}</div>
     <p style="font-size:23px;color:#c9cdd0">${br==="good"?"Ihr Einstieg hat gewirkt – jetzt kommt es auf den nächsten Schritt an.":"Der Einstieg der Mehrheit kam schlecht an – jetzt müssen Sie nachsteuern."}</p>
     <div class="acts"><button class="btn primary" id="ovOk">Nachsteuern</button></div></div>`;
-  VO.play([{t:txt,raw:txt,g:VO.gender(R.c.card.person.name+" "+(R.c.card.person.role||""))}]);
+  {const pg=VO.gender(R.c.card.person.name+" "+(R.c.card.person.role||""));VO.play([{t:txt,raw:txt,g:pg,v:VO.personVoice(R.c.id,pg),rate:br==="bad"?1.08:1}]);}
   bindOk(cb);
 }
 let _ovCb=null;
