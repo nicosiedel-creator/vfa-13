@@ -5942,7 +5942,7 @@ function loop(now){
   const cp=tgt.clone().add(dir.multiplyScalar(8)).add(new THREE.Vector3(0,7.5,0));B.ctr.target.lerp(tgt,.06);B.cam.position.lerp(cp,.05)}
  if(B.overview&&B.ctr){const o=new THREE.Vector3(0,21,23);B.ctr.target.lerp(new THREE.Vector3(0,0,0),.06);B.cam.position.lerp(o,.05);if(B.cam.position.distanceTo(o)<.2)B.overview=false}
  if(B.ctr)B.ctr.update();
- if(B.post){const f=B.ctr?B.cam.position.distanceTo(B.ctr.target):20;B.post.render(B.scene,B.cam,{dof:!B.noDof,focus:f,aperture:22,maxBlur:Q.fast?8:10,exposure:.86})}else B.r.render(B.scene,B.cam);
+ if(B.post){const f=B.ctr?B.cam.position.distanceTo(B.ctr.target):20;const ap=22*Math.min(1,Math.max(.12,(24-f)/13));B.post.render(B.scene,B.cam,{dof:!B.noDof,focus:f,aperture:ap,maxBlur:Q.fast?8:10,exposure:.86})}else B.r.render(B.scene,B.cam);
 }
 requestAnimationFrame(loop);
 $('#camFollow').onclick=()=>{Snd.play('click');B.overview=false;B.follow=true};
