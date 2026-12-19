@@ -110,6 +110,7 @@ svg.ic{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;str
 .timer.paused .tnum{font-size:20px;letter-spacing:2px;color:#c9cdd0}
 
 #case{position:absolute;left:40px;top:168px;width:900px;height:572px;display:flex;flex-direction:column;overflow:hidden}
+.opt.speaking{outline:3px solid #e0a33a;outline-offset:2px;background:rgba(224,163,58,.14)}
 #nextBar{margin-top:14px;flex:none;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 20px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);position:relative;overflow:hidden;font-size:21px;color:#eef0ec}
 #nextBar .tx{flex:1;line-height:1.25}#nextBar .tx b{font-weight:700}#nextBar .tx small{display:block;color:#aab4ae;font-size:16px;margin-top:2px}
 #nextBar .btn{min-height:50px;padding:0 20px;font-size:18px;white-space:nowrap}
@@ -1079,8 +1080,10 @@ function nextRound(){
 }
 
 /* ---------- Vorlesen ---------- */
+const AUD=new Set(["027be141", "06b5a855", "0834fce7", "0834fd02", "0834fd40", "0834fda1", "0a98d638", "0c515853", "0dc3f2b5", "0fa61078", "11f5f965", "128277f7", "130ffb57", "13877fad", "168daea6", "171457ac", "17fa181e", "1d9e9ab7", "1f34f267", "21277abf", "21e17407", "2215c5df", "228a7838", "2389ecb6", "2446454e", "28db2be2", "29038006", "291763d6", "2b729884", "2c00c5c8", "2cbaf441", "2d2b7d64", "2deb65f9", "2e66cc7e", "2ed6e83e", "2eefae4f", "303816d6", "32322443", "329e1500", "3577781d", "383a1b87", "39d78e24", "3c64dba7", "3dd8c140", "4175b2de", "440d926e", "446f464c", "4763d5cc", "49833a3c", "49e25cdf", "4e21ac16", "4efc7223", "502e0af5", "5047f12f", "508b94d4", "54e3c36c", "551e6bc0", "5b36b33e", "5d662e8e", "5e0010b9", "5ea4223a", "5ea8c463", "6229c72c", "62588410", "6472adfd", "652992b1", "6536fcb4", "65921511", "66267363", "6990ecaa", "6990f85a", "6b224da7", "6b2e63c0", "6ca85917", "6cb67d25", "7397946d", "7447b517", "762ecc67", "76b045ad", "778ded75", "7a7c1b53", "7bfaca75", "7c28e09d", "7c41fd28", "85537d71", "86f82a00", "87cbb69c", "8cfeda58", "8e19a4e5", "8e4e0e81", "8e6f62da", "9036e067", "917f8b69", "922759f6", "92e554fc", "93fc4711", "943e561a", "962153ca", "996886ae", "9a6800a4", "9b026bdb", "9c0fe7d5", "9fa177ed", "a018bdef", "a10f3ee6", "a15d0c41", "a1d56fad", "a23a229a", "a4e20909", "a5975180", "a7795df1", "aa25f575", "aa3b3512", "ad6a5969", "ad76f591", "ae9751ef", "afb9dbe5", "b56f2387", "b62df965", "b7138e44", "b85797d3", "ba4816dc", "bad8297c", "bf9d78dc", "c36eeb44", "c43fadf3", "c5822796", "c5af6bdb", "c774689a", "c9507974", "ca0ae778", "cbaab0ac", "cd81b813", "cfd376ca", "d2434d25", "d2b24a54", "d381f6f8", "d4d298e4", "d563724e", "db939e4d", "dd56d9b5", "e1433488", "e2c775be", "e3086f7c", "e360e7ea", "e3d29c8f", "e407dfc9", "e6780ccc", "e8e49385", "e8eb8bef", "eb73a14a", "ec694640", "f0131a67", "f3bfc61e", "f89feb49", "fab7f359", "fabcefbe", "fb77c8cb", "fd50fe4b", "fe9bc377"]);
+function djb2(t){ let h=5381; for(let i=0;i<t.length;i++) h=(Math.imul(h,33)^t.charCodeAt(i))>>>0; return h.toString(16).padStart(8,"0"); }
 const VO=(function(){
-  const OK="speechSynthesis" in window;
+  const OK="speechSynthesis" in window||true;
   let on=OK, voices={f:null,m:null,n:null,all:[]}, queue=[], cb=null, guard=null, gen=0;
   function load(){ if(!OK) return; const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));
     const nat=v=>(/natural|neural|online|premium|enhanced/i.test(v.name)?10:0)+(/google/i.test(v.name)?3:0)+(v.localService?0:1);
@@ -1101,7 +1104,15 @@ const VO=(function(){
     if(my!==gen) return;
     clearTimeout(guard);
     if(!queue.length){ const f=cb; cb=null; pill(false); if(f) f(); return; }
-    const it=queue.shift(), v=it.v||voices[it.g]||voices.n;
+    const it=queue.shift(); hl(it.opt);
+    if(it.audio){ const a=it.audio; cur=a; let done=false;
+      const fin=()=>{ if(done) return; done=true; clearTimeout(guard); cur=null; setTimeout(()=>next(my),it.pause||350); };
+      const fail=()=>{ if(done) return; done=true; clearTimeout(guard); cur=null; queue.unshift(...it.fb); next(my); };
+      a.onended=fin; a.onerror=fail; guard=setTimeout(fin,40000);
+      a.onloadedmetadata=()=>{ clearTimeout(guard); guard=setTimeout(fin,(a.duration||20)*1000+3000); };
+      const pr=a.play(); if(pr&&pr.catch) pr.catch(fail); return; }
+    if(!("speechSynthesis" in window)){ setTimeout(()=>next(my),10); return; }
+    const v=it.v||voices[it.g]||voices.n;
     const u=new SpeechSynthesisUtterance(it.t.replace(/…/g,"..."));
     u.lang="de-DE"; if(v) u.voice=v;
     const same=voices.f===voices.m;
@@ -1114,12 +1125,18 @@ const VO=(function(){
     speechSynthesis.speak(u);
   }
   function play(parts,onDone){
-    stop(); if(!on||!OK||!parts.length){ if(onDone) onDone(); return; }
-    queue=[]; parts.forEach(p=>{ const t=clean(p.t); if(!t) return; sentences(t).forEach((x,i,a)=>queue.push({t:x,g:p.g,v:p.v,pitch:p.pitch,rate:p.rate,pause:i===a.length-1?(p.pause||380):90})); });
+    stop(); if(!on||!parts.length){ if(onDone) onDone(); return; }
+    queue=[]; parts.forEach(p=>{ const t=clean(p.t); if(!t) return;
+      const tts=sentences(t).map((x,i,a)=>({t:x,g:p.g,v:p.v,pitch:p.pitch,rate:p.rate,opt:p.opt,pause:i===a.length-1?(p.pause||380):90}));
+      const k=p.raw!=null?djb2(p.raw):null;
+      if(k&&AUD.has(k)){ const a=new Audio("audio/"+k+".mp3"); a.preload="auto"; queue.push({audio:a,opt:p.opt,pause:p.pause,fb:tts}); }
+      else if("speechSynthesis" in window) queue.push(...tts); });
     cb=onDone||null; gen++; pill(true); try{ speechSynthesis.cancel(); }catch(e){}
     const my=gen; setTimeout(()=>next(my),60);
   }
-  function stop(){ gen++; clearTimeout(guard); queue=[]; if(OK) try{ speechSynthesis.cancel(); }catch(e){} pill(false); }
+  let cur=null;
+  function hl(i){ document.querySelectorAll("#olist .opt").forEach((el,j)=>el.classList.toggle("speaking",i!=null&&j===i)); }
+  function stop(){ gen++; clearTimeout(guard); queue.forEach(q=>{ if(q.audio){ q.audio.src=""; } }); queue=[]; if(cur){ try{cur.pause();}catch(e){} cur=null; } if("speechSynthesis" in window) try{ speechSynthesis.cancel(); }catch(e){} hl(null); pill(false); }
   function skip(){ const f=cb; cb=null; stop(); if(f) f(); }
   let reading=false;
   function pill(show){ reading=show; const b=document.getElementById("btnVoice"); if(!b) return;
@@ -1146,29 +1163,14 @@ function caseScript(){
   const R=curR(), c=R.c, k=c.card, st=curSt(), out=[];
   const g=k.type==="mail"?VO.gender(k.from):k.person?VO.gender(k.person.name+" "+(k.person.role||"")):"m";
   const ag=g==="f"?"m":"f"; // Antworten: andere Stimme als das Gegenüber
-  if(R.si>0){
-    const sd=c.stages[R.si], br=S.branch[c.id]||"good", sit=typeof sd.situation==="string"?sd.situation:sd.situation[br];
-    out.push({t:sit,g:"n"});
-  }else if(k.type==="mail"){
-    out.push({t:`Eine E-Mail von ${k.from}. Betreff: ${k.subject}.`,g:"n"});
-    k.body.forEach(p=>out.push({t:p,g:VO.gender(k.from)}));
-    if(k.note) out.push({t:k.note,g:"n"});
-  }else if(k.type==="draft"){
-    out.push({t:"Ihr Entwurf:",g:"n"}); out.push({t:k.draft,g:"n"}); if(k.note) out.push({t:k.note,g:"n"});
-  }else if(k.type==="memo"){
-    out.push({t:k.text,g:"n"});
-  }else{
-    (k.lines||[]).forEach(l=>out.push({t:l.t,g:l.w==="them"?g:"n"}));
+  if(R.si===0){
+    if(k.type==="mail") k.body.forEach(p=>out.push({t:p,raw:p,g,pause:300}));
+    else (k.lines||[]).filter(l=>l.w==="them").forEach(l=>out.push({t:l.t,raw:l.t,g,pause:300}));
+    if(out.length) out[out.length-1].pause=800;
   }
-  out.push({t:"Ihre Aufgabe: "+st.prompt,g:"n",pause:600});
   st.options.forEach((o,i)=>{
-    const raw=optText(i).replace(/<[^>]+>/g,""), m=raw.match(/^(.*?)[„"]([^“"]+)[“"](.*)$/);
-    out.push({t:L[i]+".",g:"n",pause:250});
-    if(m){ const av=VO.answerVoice(ag,m[2]);
-      if(m[1].trim()) out.push({t:m[1].replace(/[:–-]\s*$/,""),g:"n",pause:150});
-      out.push({t:m[2],g:"n",v:av.v,pitch:av.pitch,rate:av.rate,pause:550});
-      if(m[3].trim()) out.push({t:m[3],g:"n",pause:550});
-    } else out.push({t:raw,g:"n",rate:.98,pause:550});
+    const raw=optText(i), av=VO.answerVoice(ag,raw);
+    out.push({t:raw.replace(/<[^>]+>/g,""),raw,opt:i,g:ag,v:av.v,pitch:av.pitch,rate:av.rate,pause:650});
   });
   return out;
 }
@@ -1232,7 +1234,7 @@ function fireInterrupt(){
       c.remain=Math.max(c.remain,it.min||30); c.total=Math.max(c.total,c.remain); c.fastLine=c.remain*.5; }
     if(it.kind==="zeit"){ c.remain=Math.min(c.remain,it.set); }
     closeOverlay(); c.running=true; renderAll(); checkAll(); };
-  bindOk(go); VO.play([{t:`Eilmeldung: ${it.title}.`,g:"n"},{t:it.text,g:"n"}]); setTimeout(go,8000);
+  bindOk(go);  setTimeout(go,8000);
   renderTimer();
 }
 function showPre(pre,cb){
@@ -1242,7 +1244,7 @@ function showPre(pre,cb){
     <div><h3 style="margin-bottom:6px">${pre.caller}</h3><p style="color:#c9cdd0;font-size:22px;margin-bottom:14px">${pre.role}</p><p>${pre.text}</p></div></div>
     <div class="acts"><button class="btn primary" id="ovOk">
     <svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Anruf annehmen</button></div></div>`;
-  VO.play([{t:`Eilmeldung: ${pre.title}.`,g:"n"},{t:pre.text,g:VO.gender(pre.caller)}]);
+  
   bindOk(cb);
 }
 function showReaction(cb){
@@ -1255,7 +1257,7 @@ function showReaction(cb){
     <div class="bubble paper">${txt}</div>
     <p style="font-size:23px;color:#c9cdd0">${br==="good"?"Ihr Einstieg hat gewirkt – jetzt kommt es auf den nächsten Schritt an.":"Der Einstieg der Mehrheit kam schlecht an – jetzt müssen Sie nachsteuern."}</p>
     <div class="acts"><button class="btn primary" id="ovOk">Nachsteuern</button></div></div>`;
-  VO.play([{t:txt,g:VO.gender(R.c.card.person.name)}]);
+  VO.play([{t:txt,raw:txt,g:VO.gender(R.c.card.person.name+" "+(R.c.card.person.role||""))}]);
   bindOk(cb);
 }
 let _ovCb=null;
@@ -1303,9 +1305,10 @@ function startAdvance(){
   const r=S.r;
   const go=()=>{ if(S&&S.cur===c&&S.r===r&&c.phase==="reveal"&&c.adv.mode==="read") beginCount(VO.on?ADV_AFTER_VOICE:ADV_READ); };
   if(VO.on){
-    const parts=[{t:`Die professionellste Antwort war ${L[bi]}.`,g:"n",pause:500}];
-    if(st.why) parts.push({t:st.why,g:"n",pause:700});
-    parts.push({t:"Möchte ein Team seine Antwort begründen?",g:"n"});
+    const w1=(st.why||"").split(/(?<=[.!?])\s+/)[0], a1=`Die professionellste Antwort war ${L[bi]}.`, a2="Möchte ein Team seine Antwort begründen?";
+    const parts=[{t:a1,raw:a1,g:"n",pause:400}];
+    if(w1) parts.push({t:w1,raw:w1,g:"n",pause:600});
+    parts.push({t:a2,raw:a2,g:"n"});
     VO.play(parts,go);
   } else go();
 }
