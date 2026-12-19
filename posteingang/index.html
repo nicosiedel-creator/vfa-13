@@ -382,7 +382,6 @@ body.phone #phone{display:flex;flex-direction:column;position:fixed;inset:0;over
       <div class="lbl">Anzahl Teams</div>
       <div class="seg" id="segTeams"><button data-v="3">3 Teams</button><button data-v="4">4 Teams</button></div>
       <div id="voteBox" hidden><div class="lbl">Abstimmung</div><div class="seg" id="segVote"><button data-v="0">An der Tafel</button><button data-v="1">Mit Handys</button></div></div>
-      <div id="voiceInfo" style="margin-top:14px;font-size:14px;opacity:.7"></div>
       <div class="go">
         <button class="btn" id="btnFull">
           <svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
@@ -1106,7 +1105,7 @@ const VO=(function(){
       NV.pm=nm.filter(v=>v!==NV.ansM); if(!NV.pm.length) NV.pm=[NV.ansM];
       NV.narr=nf.find(v=>/Seraphina/i.test(v.name))||NV.pf[0];
     } else NV=null;
-    const vi=document.getElementById("voiceInfo"); if(vi) vi.textContent=NV?("🎙 Natürliche Microsoft-Stimmen aktiv ("+[NV.ansF,NV.ansM].map(v=>v.name.split(" ")[1]).join(", ")+" …)"):"🎙 Standard-Stimmen (für natürliche Stimmen in Microsoft Edge öffnen)"; }
+    const vi=null; if(vi) vi.textContent=NV?("🎙 Natürliche Microsoft-Stimmen aktiv ("+[NV.ansF,NV.ansM].map(v=>v.name.split(" ")[1]).join(", ")+" …)"):"🎙 Standard-Stimmen (für natürliche Stimmen in Microsoft Edge öffnen)"; }
   let NV=null;
   if(OK){ load(); try{ speechSynthesis.onvoiceschanged=load; }catch(e){} }
   const FEM=/\bFrau\b|\b(Martina|Sandra|Anna|Petra|Julia|Lena|Leonie|Sabine|Claudia|Monika|Andrea|Katrin|Kerstin|Nicole|Stefanie|Susanne|Maria|Marie|Laura|Sarah|Lisa|Eva|Heidi|Melanie|Jana|Nina|Sophie|Anja|Birgit|Ute|Karin|Gabriele|Christina|Jasmin|Ayşe|Ayse|Fatma|Elif|Svenja|Katharina|Lea|Emma|Mia|Hannah|Kollegin|Leiterin|Sachgebietsleiterin)\b/;
@@ -1144,8 +1143,8 @@ const VO=(function(){
     queue=[]; parts.forEach(p=>{ const t=clean(String(p.t).replace(/<br\s*\/?>/gi,". ")); if(!t) return;
       const tts=sentences(t).map((x,i,a)=>({t:x,g:p.g,v:p.v,pitch:p.pitch,rate:p.rate,opt:p.opt,pause:i===a.length-1?(p.pause||380):90}));
       const k=p.raw!=null?djb2(p.raw):null;
-      if(NV){ queue.push({t:t.replace(/(?:\bAW:\s*)+/g,""),g:p.g,v:p.v||(p.g==="n"?NV.narr:null),pitch:p.pitch!=null?p.pitch:1,rate:p.rate!=null?p.rate:1,opt:p.opt,pause:p.pause||250}); }
-      else if(k&&AUD.has(k)){ const a=new Audio("audio/"+k+".mp3"); a.preload="auto"; queue.push({audio:a,opt:p.opt,pause:p.pause,fb:tts}); }
+      if(k&&AUD.has(k)){ const a=new Audio("audio/"+k+".mp3"); a.preload="auto"; queue.push({audio:a,opt:p.opt,pause:p.pause,fb:tts}); }
+      else if(NV){ queue.push({t:t.replace(/(?:\bAW:\s*)+/g,""),g:p.g,v:p.v||(p.g==="n"?NV.narr:null),pitch:p.pitch!=null?p.pitch:1,rate:p.rate!=null?p.rate:1,opt:p.opt,pause:p.pause||250}); }
       else if("speechSynthesis" in window) queue.push(...tts); });
     cb=onDone||null; gen++; pill(true); try{ speechSynthesis.cancel(); }catch(e){}
     const my=gen; setTimeout(()=>next(my),60);
