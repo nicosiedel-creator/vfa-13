@@ -705,6 +705,169 @@ const CASES = [
     ],
     why:"„Manche scheinen das ja offenbar zu glauben“ plus Smiley ist klassisch passiv-aggressiv: ein Vorwurf mit Lächeln. Wirksamer ist eine konkrete, faire Regelung – sachlich angekündigt."
   }]
+},
+{
+  id:"beschwerde", compact:true, cat:"Beschwerde-Management",
+  card:{type:"mail", head:"E-Mail-Posteingang · Beschwerde",
+    from:"Gerd Paulsen", addr:"g.paulsen@mailbox.de", to:"Bürgerbüro", date:"Mo, 14.12.2026, 18:20",
+    subject:"Unverschämtheit am Schalter!!!",
+    body:["Heute war ich bei Ihnen, um meinen Ausweis abzuholen. Die Dame am Schalter hat mich nicht einmal angesehen und gesagt, ich solle „halt nächste Woche wiederkommen“. Ich habe mir extra frei genommen!","So behandelt man keine Bürger. Ich erwarte eine Erklärung.","G. Paulsen"],
+    note:"Ihre Recherche: Der Ausweis war tatsächlich noch nicht von der Bundesdruckerei geliefert. Er ist seit heute Mittag da."},
+  stages:[
+  { prompt:"Wie antworten Sie auf die Beschwerde?",
+    options:[
+      {t:"„Unsere Mitarbeiterin hat korrekt gehandelt – der Ausweis war schlicht noch nicht da. Dafür können wir nichts.“", q:"esk", fb:"Sachlich vielleicht richtig, geht aber gar nicht auf den Ärger ein – und verteidigt statt zu klären."},
+      {t:"„Sehr geehrter Herr Paulsen, danke, dass Sie uns das schreiben. Es tut mir leid, dass Sie umsonst gekommen sind und sich nicht gut behandelt gefühlt haben. Ihr Ausweis ist seit heute da. Damit Sie nicht wieder warten müssen, habe ich Ihnen einen Termin am Donnerstag um 8:00 Uhr reserviert – passt Ihnen das? Ihre Rückmeldung zum Umgang am Schalter gebe ich an die Leitung weiter.“", q:"best", fb:"Bedankt sich, bedauert das Erlebnis ohne Schuldzuweisung, löst das Sachproblem und nimmt die Kritik ernst."},
+      {t:"„Wir bedauern etwaige Unannehmlichkeiten. Bitte beachten Sie künftig die Hinweise auf unserer Internetseite.“", q:"weak", fb:"Floskel plus versteckter Vorwurf – Herr Paulsen fühlt sich nicht ernst genommen."},
+      {t:"Gar nicht antworten – der Ausweis ist ja jetzt da, er wird schon kommen.", q:"weak", fb:"Eine unbeantwortete Beschwerde wird meist zur zweiten Beschwerde – diesmal an die Leitung."}
+    ],
+    why:"Beschwerden sind Chancen: Danken, Gefühl anerkennen, Sachproblem lösen, Kritik weitergeben. Wer sich rechtfertigt, verliert – wer handelt, gewinnt Vertrauen zurück."
+  }]
+},
+{
+  id:"einfach", compact:true, cat:"Leichte Sprache",
+  card:{type:"desk", head:"Bürgerbüro · Schalter 2", live:"Mittwoch, 9:15 Uhr",
+    person:{name:"Frau Nowak", role:"Neu in Berlin, spricht wenig Deutsch", mono:"AN"},
+    lines:[
+      {w:"sys", t:"Eine Frau legt einen Mietvertrag auf den Tresen und lächelt unsicher."},
+      {w:"them", t:"„Ich … neue Wohnung. Ich muss … Papier? Anmelden?“"},
+      {w:"sys", t:"Für die Anmeldung fehlt noch die Wohnungsgeberbestätigung des Vermieters."}
+    ]},
+  stages:[
+  { prompt:"Wie erklären Sie, was fehlt?",
+    options:[
+      {t:"„Für die melderechtliche Anmeldung gemäß Bundesmeldegesetz benötigen wir zusätzlich die Wohnungsgeberbestätigung nach § 19 BMG.“", q:"weak", fb:"Fachlich korrekt, für Frau Nowak aber unverständlich – sie geht ohne Lösung nach Hause."},
+      {t:"Langsamer und lauter dasselbe noch einmal sagen.", q:"weak", fb:"Lauter heißt nicht verständlicher – und wirkt schnell herablassend."},
+      {t:"„Ja, anmelden. Gut! Sie brauchen noch ein Papier vom Vermieter.“ – Formular zeigen – „Dieses Papier. Der Vermieter unterschreibt. Dann kommen Sie wieder. Ohne Termin, hier, Schalter 2.“", q:"best", fb:"Kurze Sätze, ein Gedanke pro Satz, das Formular zeigen, den nächsten Schritt eindeutig machen."},
+      {t:"„Ohne Deutsch geht das leider nicht. Kommen Sie mit jemandem wieder, der übersetzen kann.“", q:"esk", fb:"Abweisend – und unnötig: Mit einfacher Sprache und dem Formular in der Hand klappt es auch so."}
+    ],
+    why:"Leichte Sprache: kurze Sätze, bekannte Wörter, zeigen statt erklären, den nächsten Schritt konkret machen. Freundlichkeit überbrückt mehr als Fachbegriffe."
+  }]
+},
+{
+  id:"falschestelle", compact:true, cat:"Weiterleiten mit Service",
+  card:{type:"call", head:"Bürgertelefon · Bürgerbüro", live:"Laufendes Gespräch",
+    person:{name:"Herr Schäfer", role:"Anrufer", mono:"MS"},
+    lines:[
+      {w:"sys", t:"Donnerstag, 14:05 Uhr."},
+      {w:"them", t:"„Guten Tag, ich will mein Auto ummelden, ich bin umgezogen. Was muss ich da mitbringen?“"},
+      {w:"sys", t:"Zuständig ist die Kfz-Zulassungsstelle. Deren Servicenummer haben Sie im Telefonverzeichnis."}
+    ]},
+  stages:[
+  { prompt:"Was sagen Sie?",
+    options:[
+      {t:"„Da sind Sie hier falsch. Wiederhören.“", q:"esk", fb:"Formal richtig, im Ergebnis ein Abwimmeln – Herr Schäfer muss alles selbst herausfinden."},
+      {t:"„Das macht die Kfz-Zulassungsstelle – da bin ich leider nicht die Richtige. Ich gebe Ihnen gern die Servicenummer, oder soll ich Sie direkt verbinden? Und gut zu wissen: Ihre neue Adresse muss vorher im Ausweis stehen – die Ummeldung des Wohnsitzes machen wir hier.“", q:"best", fb:"Klare Zuständigkeit, konkreter Weg (Nummer oder Verbinden) und ein hilfreicher Hinweis aus dem eigenen Bereich."},
+      {t:"„Ich glaube, Sie brauchen Fahrzeugschein, Ausweis und eventuell noch etwas – genau weiß ich es nicht.“", q:"weak", fb:"Halbwissen aus fremder Zuständigkeit führt zu einem zweiten, vergeblichen Weg."},
+      {t:"„Schauen Sie mal im Internet, da steht alles.“", q:"weak", fb:"Nicht falsch, aber wenig Service – und nicht jede Person findet sich online zurecht."}
+    ],
+    why:"Weiterleiten heißt nicht abwimmeln: Zuständigkeit klar benennen, den Weg dorthin konkret machen und – wenn möglich – das beitragen, was in Ihrem eigenen Bereich liegt."
+  }]
+},
+{
+  id:"kritik", compact:false, cat:"Kritik annehmen",
+  card:{type:"desk", head:"Büro der Sachgebietsleitung", live:"Montag, 8:30 Uhr",
+    person:{name:"Frau Albrecht", role:"Sachgebietsleiterin", mono:"KA"},
+    lines:[
+      {w:"sys", t:"Ihre Vorgesetzte bittet Sie kurz in ihr Büro und legt einen Bescheid auf den Tisch."},
+      {w:"them", t:"„In dem Bescheid an Familie Ortmann steht ein falscher Betrag. Die Familie hat sich beschwert. Das darf nicht passieren.“"},
+      {w:"sys", t:"Sie haben den Bescheid erstellt. Am Freitag war es sehr hektisch, und Sie hatten keine Zeit für das Vier-Augen-Prinzip."}
+    ]},
+  stages:[
+  { prompt:"Wie reagieren Sie?",
+    options:[
+      {t:"„Am Freitag war die Hölle los, und keiner hatte Zeit gegenzulesen. Das liegt nicht nur an mir.“", q:"esk", fb:"Rechtfertigung zuerst – wirkt wie Abwehr, auch wenn der Hinweis auf die Hektik stimmt."},
+      {t:"„Oh nein. Das tut mir leid – der Fehler geht auf mich. Ich korrigiere den Bescheid heute noch, rufe Familie Ortmann an und entschuldige mich. Darf ich danach vorschlagen, wie wir das Gegenlesen auch an vollen Tagen sicherstellen?“", q:"best", fb:"Verantwortung übernehmen, sofort handeln, dann lösungsorientiert die Ursache ansprechen."},
+      {t:"„Okay.“", q:"weak", fb:"Zu knapp: Die Vorgesetzte weiß nicht, ob und wie Sie den Fehler beheben."},
+      {t:"„Dann muss die Familie halt Widerspruch einlegen, dafür gibt es ja das Verfahren.“", q:"esk", fb:"Schiebt die Last auf die Betroffenen – unprofessionell gegenüber Bürger und Leitung."}
+    ],
+    why:"Kritik annehmen in drei Schritten: Fehler anerkennen, Schaden beheben, Ursache klären. Die Rahmenbedingungen gehören in Schritt drei – nicht als Ausrede an den Anfang."
+  }]
+},
+{
+  id:"feedback", compact:false, cat:"Feedback geben",
+  card:{type:"desk", head:"Teeküche · 2. OG", live:"Dienstag, 12:10 Uhr",
+    person:{name:"Lukas Brenner", role:"Kollege, gleiche Ebene", mono:"LB"},
+    lines:[
+      {w:"sys", t:"Schon zum dritten Mal in diesem Monat haben Sie eine Akte von Lukas übernommen, in der wichtige Vermerke fehlen. Sie mussten Bürger deshalb zweimal anrufen."},
+      {w:"them", t:"„Na, alles klar bei dir? Du guckst so ernst.“"}
+    ]},
+  stages:[
+  { prompt:"Wie sprechen Sie das Thema an?",
+    options:[
+      {t:"„Ehrlich gesagt nicht. Deine Akten sind immer total chaotisch.“", q:"esk", fb:"Pauschal („immer“) und persönlich – Lukas geht in die Verteidigung."},
+      {t:"„Alles gut.“ – und abends der Leitung eine Mail schreiben.", q:"weak", fb:"Über statt mit dem Kollegen reden zerstört Vertrauen – und Lukas erfährt nie, was er ändern könnte."},
+      {t:"„Hast du kurz fünf Minuten? Bei den Akten Meyer und Kaya habe ich die Gesprächsvermerke nicht gefunden und musste die Bürger nochmal anrufen. Das hat mich geärgert, weil es auch für die Leute blöd war. Können wir uns darauf einigen, dass Telefonate immer kurz vermerkt werden?“", q:"best", fb:"Ich-Botschaft mit konkreten Beispielen, Wirkung benennen, klarer Wunsch für die Zukunft."},
+      {t:"„Na ja, manche nehmen das mit der Aktenführung wohl nicht so genau …“", q:"weak", fb:"Andeutungen und Ironie – Lukas muss raten, worum es geht."}
+    ],
+    why:"Gutes Feedback ist konkret, beschreibt die Wirkung als Ich-Botschaft und endet mit einem klaren Wunsch. Ort und Zeitpunkt wählen: unter vier Augen, nicht im Vorbeigehen vor anderen."
+  }]
+},
+{
+  id:"amtsdeutsch", compact:true, cat:"Bürgernahe Sprache",
+  card:{type:"draft", head:"Briefentwurf · Ablehnung Sondernutzung",
+    person:{name:"An: Café Lindner", role:"Antrag auf Außengastronomie", mono:"CL"},
+    draft:"Sehr geehrte Damen und Herren,\n\nunter Bezugnahme auf Ihren o. g. Antrag wird Ihnen hiermit mitgeteilt, dass die Erteilung der beantragten Sondernutzungserlaubnis aufgrund der Nichteinhaltung der erforderlichen Restgehwegbreite nicht in Betracht kommt.\n\nHochachtungsvoll",
+    note:"Fakt: Für Fußgänger müssen 1,50 m Gehweg frei bleiben. Mit 4 statt 6 Tischen würde es passen."},
+  stages:[
+  { prompt:"Welche Fassung ist klar, freundlich und hilfreich?",
+    options:[
+      {t:"„Ihr Antrag wird abgelehnt.“", q:"weak", fb:"Klar, aber ohne Begründung und ohne Ausweg – provoziert Widerspruch und Nachfragen."},
+      {t:"„Leider können wir Ihren Antrag so nicht genehmigen: Mit sechs Tischen bleiben für Fußgänger weniger als die vorgeschriebenen 1,50 Meter Gehweg frei. Mit vier Tischen wäre das möglich. Wenn Sie möchten, ändern wir Ihren Antrag entsprechend – eine kurze Nachricht an mich genügt.“", q:"best", fb:"Aktiv statt Passiv, verständliche Begründung, konkrete Lösung und ein einfacher nächster Schritt."},
+      {t:"Den Entwurf so lassen – Bescheide müssen nun mal juristisch klingen.", q:"weak", fb:"Rechtssicher heißt nicht unverständlich. Nominalstil und Passiv verschleiern, wer was tun kann."},
+      {t:"„Sorry, wird nix mit den Tischen draußen. Zu wenig Platz auf dem Gehweg.“", q:"esk", fb:"Zu salopp für ein amtliches Schreiben – und die Lösung mit vier Tischen fehlt."}
+    ],
+    why:"Bürgernahe Sprache: aktiv formulieren, Fachbegriffe übersetzen, Begründung in einem Satz, Lösung anbieten. Das spart Widersprüche, Nachfragen und Ärger."
+  }]
+},
+{
+  id:"presse", compact:true, cat:"Deeskalation am Empfang",
+  card:{type:"desk", head:"Bürgerbüro · Schalter 1", live:"Freitag, 11:50 Uhr",
+    person:{name:"Herr Vogt", role:"Bürger, sehr aufgebracht", mono:"RV"},
+    lines:[
+      {w:"sys", t:"Herr Vogt hat seinen Termin um 20 Minuten verpasst. Der Kalender ist für heute voll."},
+      {w:"them", t:"„Das ist doch lächerlich! Wegen 20 Minuten! Wissen Sie was? Ich gehe zur Zeitung. Und mein Anwalt hört auch von Ihnen!“"}
+    ]},
+  stages:[
+  { prompt:"Wie reagieren Sie auf die Drohung?",
+    options:[
+      {t:"„Machen Sie doch. Die Zeitung interessiert sich bestimmt nicht für Ihren verpassten Termin.“", q:"esk", fb:"Provokation gegen Provokation – das Gespräch kippt endgültig."},
+      {t:"„Herr Vogt, Sie sind verärgert, das verstehe ich. Das ist Ihr gutes Recht – an die Presse oder einen Anwalt können Sie sich jederzeit wenden. Ich möchte Ihnen aber jetzt helfen: Lassen Sie uns schauen, welcher Termin für Sie am besten passt.“", q:"best", fb:"Bleibt ruhig, nimmt der Drohung den Wind aus den Segeln und lenkt auf eine Lösung."},
+      {t:"„Na gut, dann schiebe ich Sie eben dazwischen.“", q:"weak", fb:"Wer bei Drohungen sofort nachgibt, belohnt das Verhalten – und ist unfair gegenüber den Wartenden."},
+      {t:"Schweigen und den Sicherheitsdienst rufen.", q:"weak", fb:"Bei Drohungen mit Presse oder Anwalt unverhältnismäßig – es gibt (noch) keine Gefahr."}
+    ],
+    why:"Drohungen mit Presse oder Anwalt sind meist Ausdruck von Hilflosigkeit. Gelassen anerkennen, das Recht bestätigen, dann sofort auf die Lösung umschwenken."
+  },
+  { reaction:{good:"„… Na gut. Aber ich arbeite bis 17 Uhr, ich kann nicht ständig hier herkommen.“",
+              bad:"„Sie wollen mich doch nur abwimmeln! … Ich arbeite bis 17 Uhr, ich kann nicht ständig hier herkommen!“"},
+    situation:"Ihr Kalender: Dienstag hat das Bürgerbüro bis 18 Uhr geöffnet, um 17:30 Uhr ist noch ein Termin frei.",
+    prompt:"Wie machen Sie das Angebot?",
+    options:[
+      {t:"„Dann müssen Sie sich halt freinehmen, das müssen alle.“", q:"esk", fb:"Ignoriert sein Anliegen – obwohl Sie eine passende Lösung im Kalender haben."},
+      {t:"„Am Dienstag haben wir bis 18 Uhr geöffnet. Um 17:30 Uhr ist noch frei – den halte ich Ihnen fest. Ich schreibe Ihnen auf, was Sie mitbringen müssen, dann geht es schnell.“", q:"best", fb:"Konkretes Angebot, das zu seiner Lage passt, plus eine kleine Service-Geste."},
+      {t:"„Termine gibt es online, schauen Sie da mal rein.“", q:"weak", fb:"Verweist ihn weg, obwohl Sie den passenden Termin gerade vor sich haben."},
+      {t:"„Ich schau mal, ob ich irgendwann was finde, und melde mich.“", q:"ok", fb:"Bemüht, aber unverbindlich – er geht ohne Termin nach Hause."}
+    ],
+    why:"Nach der Deeskalation zählt das Angebot: Bedürfnis aufnehmen (Arbeitszeit), konkrete Lösung nennen, Verbindlichkeit schaffen."
+  }]
+},
+{
+  id:"neinsagen", compact:true, cat:"Nein sagen mit Alternative",
+  card:{type:"mail", head:"E-Mail-Posteingang",
+    from:"Leonie Hartmann", addr:"leonie.hartmann@web.de", to:"Bürgerbüro", date:"Do, 17.12.2026, 07:12",
+    subject:"Dringend: Reisepass heute noch?",
+    body:["Hallo, wir fliegen am 23.12. nach Thailand und ich habe gerade gemerkt, dass mein Reisepass abgelaufen ist. Kann ich heute noch vorbeikommen und einen neuen bekommen??","Danke!! Leonie Hartmann"],
+    note:"Fakt: Ein regulärer Reisepass dauert 3–4 Wochen. Ein Express-Pass ist in ca. 3 Werktagen da (höhere Gebühr). Ein vorläufiger Reisepass gilt für Thailand nicht ohne Weiteres."},
+  stages:[
+  { prompt:"Wie antworten Sie?",
+    options:[
+      {t:"„Leider nicht möglich. Mit freundlichen Grüßen“", q:"weak", fb:"Richtig, aber ohne Ausweg – dabei gibt es eine realistische Lösung."},
+      {t:"„Liebe Frau Hartmann, einen Pass am selben Tag können wir leider nicht ausstellen. Bis zum 23.12. klappt es aber mit einem Express-Reisepass – der ist nach etwa drei Werktagen da. Kommen Sie dafür am besten heute oder morgen vorbei, mit Ausweis, altem Pass und einem aktuellen biometrischen Foto. Die Express-Gebühr ist höher, Details finden Sie im Anhang.“", q:"best", fb:"Klares Nein zum Unmöglichen, klares Ja zur realistischen Lösung – mit Frist, Unterlagen und Kosten."},
+      {t:"„Kommen Sie einfach vorbei, wir finden schon eine Lösung!“", q:"weak", fb:"Weckt falsche Hoffnung auf einen Pass am selben Tag – Enttäuschung am Schalter ist vorprogrammiert."},
+      {t:"„Das hätten Sie sich früher überlegen müssen.“", q:"esk", fb:"Belehrend und vorwurfsvoll – hilft niemandem."}
+    ],
+    why:"Gutes Nein: das Unmögliche klar benennen, ohne Vorwurf – und sofort die beste realistische Alternative anbieten, mit allem, was die Person dafür braucht."
+  }]
 }
 ];
 
@@ -878,8 +1041,15 @@ function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.t
    ========================================================= */
 let S=null;
 function newGame(){
-  const list = settings.scope==="full" ? CASES : CASES.filter(c=>c.compact);
-  const rounds=[]; list.forEach(c=>c.stages.forEach((st,si)=>rounds.push({c,si})));
+  const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  // Zufällige Auswahl und Reihenfolge der Fälle (genau 15 Runden), Antworten A–D neu gemischt
+  const pool = mix(settings.scope==="full" ? CASES : CASES.filter(c=>c.compact)), list=[]; let n=0;
+  for(const c of pool){ if(n+c.stages.length<=15){ list.push(c); n+=c.stages.length; } if(n>=15) break; }
+  const prep=c=>({...c, stages:c.stages.map(st=>{
+    const perm=mix(st.options.map((_,k)=>k)), ns={...st, options:perm.map(k=>st.options[k])};
+    if(st.interrupt&&st.interrupt.replace){ const r={}; Object.entries(st.interrupt.replace).forEach(([k,v])=>r[perm.indexOf(+k)]=v); ns.interrupt={...st.interrupt,replace:r}; }
+    return ns; })});
+  const rounds=[]; list.map(prep).forEach(c=>c.stages.forEach((st,si)=>rounds.push({c,si})));
   S={
     teams: settings.names.slice(0,settings.teams).map((n,i)=>({
       name:(n||"").trim()||("Team "+(i+1)), color:TEAM_COLORS[i], score:0, fifty:true, dbl:true,
