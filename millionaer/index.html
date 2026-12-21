@@ -23,6 +23,7 @@ h1,h2,h3{font-stretch:115%;font-weight:850;line-height:1.05;text-wrap:balance;ma
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ans.speaking{outline:4px solid #ffb547;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -55,7 +56,7 @@ body.flash .wall{animation:flash .5s 3}
 <header class="hud">
   <div class="brand">Wer wird <b>Verwaltungs</b>millionär?</div>
   <button class="hb" id="h-sound" type="button" aria-pressed="true">Ton an</button>
-  <button class="hb" id="h-voice" type="button" aria-pressed="false">Stimme aus</button>
+  <button class="hb" id="h-voice" type="button" aria-pressed="true">Stimme an</button>
   <button class="hb hide-s" id="h-full" type="button">Vollbild</button>
   <button class="hb" id="h-menu" type="button">Start</button>
 </header>
@@ -581,9 +582,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let st={},sound=true,voice=false,timers=[];
+let st={},sound=true,voice=true,timers=[];
 const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
-const clearAll=()=>{timers.forEach(clearTimeout);timers=[];clearInterval(st.tId);droneOff()};
+const clearAll=()=>{try{VQ.stop()}catch(e){}timers.forEach(clearTimeout);timers=[];clearInterval(st.tId);droneOff()};
 
 /* ---------- Audio ---------- */
 let AC=null,drone=null;
@@ -722,6 +723,29 @@ function speak(text,mood,onend){
   chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c.replace(/…/g,"...").replace(/ – /g,", "));u.lang="de-DE";if(VOICE)u.voice=VOICE;
     u.rate=pr.rate*(.97+Math.random()*.06);u.pitch=pr.pitch*(/\?$/.test(c)?1.06:1)*(.98+Math.random()*.04);if(i===chunks.length-1)u.onend=onend;speechSynthesis.speak(u)});
 }
+/* ---------- Sprachaufnahmen (Microsoft-Neural-Stimme, vorab erzeugt) ---------- */
+const AUD=new Set(["0002b590","0002b591","0002b593","0002b596","0006273d","000f94f7","0030224e","00596822","00596824","00596826","00596844","007bd279","00b446c7","00e4d3a8","00ffb4b1","012a9a90","012e8906","014706c3","01784781","01d33051","0201368f","02013f9a","02106fc9","0244462d","02c41c04","02e9f788","0307c963","032b4b04","0399d0ea","03d58dd4","03e4588c","0409cc62","04266c20","043b1caa","04c1d758","04e2b692","0514321c","0527b0f8","05512463","05821acf","059c00ed","05c09e97","0614d3ad","06520a09","06af941e","06deda46","06e541be","06f14065","07458a5c","07538111","078a2393","07d6e926","07e22bc8","083e9379","084e6596","08503c03","087131dc","087d5a39","08958560","0899e3f8","08a71d20","09493378","0980e953","09817572","0983b8e3","09aa373a","09bfff71","09e75bef","0a559de4","0a5d2111","0a6c4b51","0aca3399","0b864e18","0b87c2c2","0b87d707","0b87dbac","0b87e02f","0b87e94f","0b87efce","0b87ff0c","0b88145e","0ba1e23f","0c1c8b50","0c3498e7","0c376804","0c420f80","0c5a8914","0c6451e8","0c76812e","0c964c74","0d0a31f8","0d486865","0d6e3944","0dc0dbda","0dc94e68","0dcb7750","0dda2fa5","0e17f1be","0e3c44d4","0e455b6c","0e5b29f9","0e6e2dec","0eca0135","0ed3cb7c","0ed65253","0f215e07","0f6e82b7","0f7c372e","0fc753d3","0fc905b0","0fcb7c17","100a600c","1028f018","10c0bc21","117511d0","117c76c5","12395c78","127d6f2f","12b79bdb","12b95e18","12bf9446","13990598","139bb306","13b7788c","13f15588","141c5aa6","14a9649f","14fe3757","159d7ade","15a8118c","160c35ff","16398c2e","165f69d3","16c1bfd8","16ca7c15","16db6cbe","16e55cad","17001989","17040c66","176b6f48","1799e43e","17c95d65","1808bfd0","182a7b73","1843e5ad","18a38800","18c8eadd","1914dced","191e2a0c","1a1de48f","1a90337f","1acff052","1af54859","1b3ac0c2","1b659410","1b85bdfc","1c702d5e","1ca7d980","1d6da133","1d9fb3a0","1daa7c9e","1db76907","1dc3e071","1e1b7e32","1e1ea24b","1e4a5304","1f233b54","1f6ff299","1f8016d0","1fa354e1","1fa80523","204d2aaf","2065cec5","20759211","207aa03d","20a85972","20bfb4c8","20eee85d","210c6910","21247357","214e4ec7","216a1248","219f3d89","21a07632","21bc32d4","21d99674","2224c4ef","22cb931a","233629c6","23632d90","2376890d","24f3b132","25028244","253b0297","25569e72","2563c704","25c3a5af","2665868a","26a2f088","26ae8e07","270975c7","27384430","27707ea0","2782220c","27a378d9","27b020e9","27ba4974","27e85fe9","280d8a29","2810d862","2837d4e1","28936130","28d8782b","28eba376","290cb737","29288db8","295bf914","2977d283","29c30fe5","29d496bf","2a341531","2a4b31d9","2b1ff68c","2beaa829","2c41dd2d","2c48603c","2ca96f10","2cca11a5","2d45bebd","2d73d70d","2e11ab04","2e162b7a","2ea7b261","2ececb5a","2ee85e38","2f04e963","2fadf939","2fd67d8b","2ffacdf4","30032e38","3045077f","3058876f","30687f2b","30700dbb","30c31502","30cbc8b4","318cb800","31bb2251","3231eef0","3253f6fd","3264ecf0","332ce85f","33447cf0","33498b19","3388a787","33c274bc","33cd8542","33da8624","33ff225e","34771352","34e43d91","34f66d73","352a35e2","3556cfdd","3556dcd8","35bb54f8","35fdfdf4","36798ed4","36b1136a","36dacf2d","36fbea5d","370462f0","372405f3","3770db87","3790b5c0","379de749","37e3a3be","37f38ec3","37fb98c3","37ff9182","38d09c7d","38ed2f4f","38f06ea9","39092853","390e6734","3914b159","3955c34b","398db2b9","39ddfbaa","39f57f9d","3a7a5121","3b0f59c7","3b387e9a","3b590ad3","3b6076f2","3b8e7d70","3b935645","3bb1a040","3bc86ee3","3bccc84c","3bd8e2cf","3bda2b2a","3be193fe","3c1e654e","3c32b3c6","3c467548","3c4b41bd","3c567dc4","3c5e5a79","3c60c565","3c7aaec6","3ca539f6","3cca5090","3d2ff499","3d33708b","3d4b27d6","3d76adbd","3e083feb","3e86c19e","3ecbaf8a","3f06f4d1","3f6c7068","3ff3b43d","40050a84","4008577f","40435fe5","40569d16","405c04df","408c9952","408d7953","40b21416","40b8c865","40c3d542","40c4d441","40c97a8a","40dd4a0b","40df2d58","410087d6","41289180","412ea93d","4155d1fe","4161f9f2","4162c792","41854ba8","41b3edd9","41f421ae","42350981","424ad8b7","427c1e28","427d9dee","429b14d6","42fd1115","430a9b7c","433b9e41","43460a3f","43b26b00","43d2f621","43fe79dd","440f61b6","4419953c","444ad75e","449fc24b","4557c680","45a2a9e1","45de3245","465eb05f","46f65358","47d47740","47f6badc","47fe8075","48a8142b","48e9c890","4915c0eb","4921b607","492d4fe0","493a31b0","499479d2","49b4aad7","49bf6912","49f017d4","4a42f0be","4a57f552","4a919c8c","4b605893","4b7bd87c","4b8d61b5","4c3951c0","4c6362c1","4cd492c8","4ce62f43","4d5f3dc7","4de8a779","4dff95bb","4e018d59","4e32c991","4e41ccec","4e8d2842","4e97e71d","4f0b1e2e","4f1f2e2b","4f52df8d","4fd7d43a","50162fcf","50354328","50527d91","5113024f","51a6c107","51f46a71","52226f76","523966e6","525e7a17","536d0440","5372f259","5376515d","539a7487","5409e44b","540da9e1","543464cc","54555e11","54cbf862","5568c732","55c68d8f","55fdf536","5601de10","563378f3","565e3582","5766cde6","577d2bae","578a861a","57ca9f7f","58634b48","5868ecfb","588d8d36","58ba214b","58bd1c56","58cd4067","593944a5","596a1cb7","59ed59d4","5a38310e","5a3c4e96","5abf3c2a","5b2515f7","5b400a08","5b45afd2","5ba261bf","5ba889ef","5be7ea71","5c19b0d0","5c303259","5c9bde7e","5cdd10e8","5d2b07da","5d70f550","5de7a109","5e2cf36d","5e440737","5e6ee22f","5eb82ac6","5ebc321f","5f42c32b","5f6e431a","5fa728fa","6029e113","603f68c1","6084c220","60899e1a","609f2147","60d12f1a","610e6887","614a3fdd","616a30c4","61713961","6188c067","61a30ad9","61e135d3","63678bc1","63f9158a","646f9ec7","64cc0e4d","64e66796","652cb42e","65505aee","6632c821","665b1fd6","6674417b","667c610f","66bb81c0","6702c2a2","670a7fcd","672f8403","67a28d1f","67d496bd","67ec4496","68aa1303","68aa54a7","6909df48","692217d6","694c3dc1","69dd3e4c","6a233b2c","6ac404a0","6b04309d","6b04d3bf","6b982986","6b9c75e6","6bb1ac7a","6bc257c4","6bfaf476","6c769578","6ca1f7a2","6ceaabcd","6d0e11c2","6d22f40b","6d4d4812","6d55f250","6dac58bb","6e2775ad","6e6fc8ca","6ecb93de","6f40d50e","6fa5f31d","6fd8da54","703bd5aa","707e239c","7085788e","70b77e4d","70caf22f","70f6684c","714c8a75","71ef8c83","72694a0c","72d535a9","730d1bb7","734a442c","7398ba17","73abc708","73bb1b4b","73c191cd","743b2f89","748a0568","74dc0c86","755aa1a8","7564d23a","758490ad","759d7ae2","75bada47","75d63ca9","75d7815c","75e53b28","760c045d","766af346","769eec8f","770ea8c6","7739b08b","77511057","775339e0","778ea044","77ce0605","77e47e66","784253b2","78815ebe","78b0f542","78c1dcee","78d89f9f","79541fe9","79581bf2","7990aa42","79e86112","7a286074","7a367801","7a5ebf5a","7b0d0484","7b909287","7bb13662","7bdae252","7c01a2d1","7c6ab0c5","7c7ee41f","7c7fd71f","7c812977","7c82eb95","7c84ac1e","7c8a0259","7c8a21a6","7c8a9f51","7dfaa11a","7e116eb5","7e8d22e0","7ecc59dc","7ee3b85c","7eecaa14","7f365584","7f377e25","7f7dad78","7faba5c6","800ad824","804043c6","8058634c","80903849","80c2d504","80f7dbae","811bee98","8160ee47","8165c762","8179a838","818f3b32","81a1dfc8","81ae5ed3","81d43870","81e95de5","821dea4a","8234382d","8291a779","83031218","8315871d","838e5aca","83e55874","841080fc","8427c736","8478278d","84b65b5a","84e113e4","866d715c","87669052","87715923","8774409f","87a36ea6","87a96491","87e495a5","88689c7a","886fba04","88905243","88b0dcc9","8933a2d1","893b8343","893f5565","895d7a85","897fd117","89a3a16e","89f3bb5f","8a0a456b","8a365bb3","8a49ae0f","8a83bbf4","8aad0a7a","8abd72a4","8ac5e3f2","8af484dc","8b16c39c","8b63533d","8b73890f","8b9b5458","8bafd50a","8be326b0","8bef507f","8c252ff4","8c6651cb","8c8d2cae","8cf1cbc9","8cf1d3dc","8d024859","8d4a573a","8d60839d","8d7d369a","8e0a9aa2","8e505826","8ed7194a","8eed62b3","8f678074","8ff20ec4","9002beb1","90158af0","9038a3b4","9091eca5","90c9ff20","90ed573e","9105145d","9122c4e0","913c75b3","91880de4","918814e2","9232014b","92378473","924fe9d6","932eefbc","93c2d15c","93cd78d6","93f7f6d3","93f9d7f2","94335d26","94647784","94685ad1","949659c2","949d6d49","94c4cfc9","94ef647d","95044133","9516c463","95569a81","9556e57b","95616e99","959b7bc8","95aa57c4","96230d39","9623e90d","962ad3fb","963ad3a0","96517251","96a3dbd3","976b63e3","978cd6f3","97a32fc7","97a9121a","97b8020f","980ac680","981d6f9e","99925963","99e6ad7b","9a208343","9a252367","9a442f38","9a616bf3","9ad2d90f","9b3aa3c7","9b966cca","9bb7d408","9bddbe4f","9c8074b1","9c8a35b8","9ca13344","9ce3e9be","9cef54c0","9da0a25b","9da96ce3","9dba03be","9def7906","9e1a0aae","9e591802","9e5c715b","9ece591c","9ed6c6d5","9ee05c69","9fabb869","a011522b","a015a1e6","a086fc75","a08d6245","a0925637","a0a8a286","a0ad058f","a0e7edae","a114c0dc","a15d8c14","a16129aa","a1736619","a173661a","a173661b","a173661e","a181c96e","a1b77aa0","a2076505","a25ea2d4","a27c34b1","a2f7331c","a3357bd0","a3ff3a96","a413387a","a41f4bad","a4399757","a45e3a96","a47efdd3","a49b5c12","a4b6edf7","a5df45aa","a5f327f1","a63481db","a66ca3e9","a6c7e833","a6e1df07","a6ea930b","a70319b8","a7208b14","a7325711","a7534150","a78d3d7b","a7964ffc","a7a00122","a829a884","a87c6cde","a8dc25b1","a8f6d33c","a904c6dd","a9fae4fb","aa15b02d","aa249282","aa36d761","aa6841aa","aa79b56b","aa963c44","aaa543c5","aacdb47b","aafe69a8","ab135d3c","ab5e1ff5","ab968de5","abac63d3","abd78e49","abe2c5ee","ac2c1275","ac314f03","ac8bc2a9","acb6d8f2","acd47cf2","acd74830","ad50795a","ad7369e0","ad7c9380","ad820e48","ade0d74f","aded680a","ae018ad4","ae41b027","ae54a470","ae676b38","ae9a49e9","aeb875b7","af26e6d9","af6b38ef","afc67994","b0427a02","b0962cfd","b0b48107","b0ca622d","b0caf5dc","b0d275cc","b0e51d7e","b1251de7","b125e758","b185f42f","b18abe9e","b18e7f0d","b19d0bd0","b1c27d9b","b209edf8","b2b2f25b","b3065b70","b310b174","b32e51a1","b33f0ba7","b35c09e0","b364df71","b3bed95f","b3d9006d","b45cb084","b460c529","b461f71e","b49d9564","b4ae4e0e","b4ecdd71","b4f61bde","b531bdb1","b5424eb5","b5688acd","b5b64ea8","b5e6fb40","b6251d66","b63de3e1","b645b877","b6500ec2","b6d2a876","b6deceaf","b71c0409","b741efcc","b7bcf66b","b85c6e9e","b85db5e3","b879ec99","b8975662","b8ce439e","b9574389","b96661c1","b9aabb6e","b9dd9621","bab3b7c5","bb3f6d76","bc34b3e1","bc3c114d","bc732b78","bce1bfab","bd061e1b","bd38bdd3","bd650968","bd7df1ed","bd8f1066","be2e174c","be3456ef","bec7379e","befeab76","bf65ecf9","bf749e39","bfca66ef","c082c1ad","c1aa5d5a","c1e366fd","c2385940","c250d9e1","c27bca67","c2c1ef22","c2fd7ddd","c33ef2f2","c379ed6d","c388792e","c3a260c1","c3b6f9b4","c3c11119","c424737b","c441b94a","c442aa09","c4819df8","c4a1af2e","c4f5a26d","c558a16e","c573d7aa","c57e6550","c5876926","c5ae121e","c5c07776","c5e88817","c5fe1aee","c620403f","c6262199","c67ab843","c68ccbc9","c6e43ab0","c761977b","c77ea138","c7915cf8","c80f7541","c85afde6","c8cbeddd","c8d9f6c9","c92026b3","c9a64716","ca6b0500","caa268d6","cac37526","cb1366cc","cb41d6e4","cb4a5bf0","cbcde050","cbf284a1","cc245ea9","cc34a25c","cc3a38ec","cc3d1655","cc82632c","ccc1edbd","ccebf095","ccf1df81","cd097dc5","cd1a45c4","cd523768","cd532094","cd66fc55","ce60aeb8","ce793b3a","ce84d2f3","cf12c15e","cf6b3a44","cf6fe23a","cfbe5c45","cfc33d19","cfdb61a3","d03abaf9","d0749b3a","d07a1502","d0ae7c78","d0cc6c7c","d0dd6aa0","d0fe193a","d115c666","d12bef94","d1680970","d17a58bd","d19c5ca0","d1a51735","d1d6e418","d1ea608d","d20378af","d2068974","d20c94c4","d227faea","d24b30fe","d2eb3dc2","d32b0dee","d34d502c","d359a42f","d3d3fd24","d4995eea","d4af7e10","d4b2f5ee","d4f1fb2c","d51bbbfc","d54a9ea5","d55d2341","d5938047","d5982ac6","d59bc2ce","d5c47738","d5dae11a","d6951fa2","d69ea4b9","d6e92329","d721512f","d745c83f","d7c88432","d7e84d72","d80ba407","d861b0dd","d881d7d7","d8c38698","d95d3b8e","d9845189","d999b23d","d9c3df31","da081934","dadf7552","dc0d9fd5","dc46f4cf","dc772739","dcbafc30","dcea441a","dd6dac57","dd7bb552","ddc0e314","ddfbc78b","de574c9b","de893eae","dec085b8","dec21ceb","df32ab81","dfa435bd","dfa94013","dfb09c18","dfb7d8c1","e0187809","e05c4b8a","e075a7e4","e085d522","e0f3ad7b","e10b132e","e12b83e9","e14a5f3e","e161bb8c","e161ee1a","e1774302","e17995a3","e1a8bcff","e1c8d312","e1dec7f9","e1e7b8eb","e1ee713b","e203b331","e27a4653","e29e749e","e2a385c5","e2c29042","e2cd5a90","e35bcda9","e3bf19b8","e3e5d704","e3f41d11","e409aa98","e4214d6f","e447104b","e48127f0","e4a90703","e4b44691","e4d98292","e4f3f7c1","e53192f3","e5336db7","e533878a","e5572061","e584dbc0","e59eccc2","e5bc9b78","e5d25df1","e61b4f5d","e6319b55","e6c39f9b","e6f6a04a","e6fef8e1","e714b195","e7190153","e74d5e56","e759ac06","e7f8169a","e80872c2","e841bc59","e8533207","e86bcefa","e929ecf5","e92ca62f","e9473ace","e950a6c3","e972ba41","e97803e6","ea41eb3c","ea55c5b8","ea616d3f","ea65cf53","ea6904c8","ea99e792","eab41176","eaf46ecd","eb48f597","eb6619ab","eb8a3288","eba029ec","ebbbb718","ebebaecc","ec551082","ec5a5ce6","ec5f1201","ec883feb","ecc74df2","ecd2897d","ecf7e47d","ed24cdcb","ed29e21d","ed38b715","ed5d62e2","ed80f3dc","ed870903","ed90cf6f","edfe6236","ee2c15e3","ee6cac27","ee8e5be3","ee930f4a","eef87081","ef355a97","ef3ba43a","ef453d54","ef87a408","efab17e5","efc4be57","efe6d80f","f074b1cb","f08b7781","f08fdf85","f0f719c0","f1a6d935","f1d4b6c3","f1e9220c","f1fe04eb","f23bd83d","f28a5f55","f376c9d8","f378e0bc","f4317cbf","f455748c","f496f54c","f4af5538","f5188bb6","f569fd41","f5bb93bd","f5ee79ae","f62b3551","f661bde6","f685dcf5","f68a5875","f6f14b0d","f70618ee","f71acbaa","f75dbea5","f7770dba","f77a8e23","f7af3870","f8573bf0","f8b20b23","f8d08a3c","f8db03f2","f8f900bd","f99e544e","f9fbd9c8","fa546062","fa86f43f","fa9cafe6","fab30cad","fadc1340","fb18431e","fb2d89a1","fba100ae","fbbaa7ed","fc4fa41f","fc4fa43e","fc4fa45d","fc4fa47c","fc4fa4d9","fc4fa4f8","fc93f479","fcf22792","fd05a045","fd3f1bb1","fd5ec96e","fd632e8d","fd782a1e","fd846754","fde0d487","fdf931e2","fe2eebaa","fe344511","fefcf1ad","ff54b393","ff6c50b7","ffa27057","ffb5f0e6","ffbf9fd7","ffcb72bb","ffe361cf","ffe361ee","ffe3620d","ffe3624b","ffe3626a","ffe36289","ffe362a8","ffe36305","ffe36324"]);
+function djb2(t){let h=5381;for(let i=0;i<t.length;i++)h=(Math.imul(h,33)^t.charCodeAt(i))>>>0;return h.toString(16).padStart(8,"0")}
+const SENTS=t=>String(t).replace(/[„“]/g,"").split(/(?<=[.!?…])\s+/).filter(Boolean);
+const VQ=(()=>{let q=[],gen=0,cur=null,done=null,guard=null;
+  function stop(){gen++;clearTimeout(guard);if(cur){try{cur.onended=cur.onerror=null;cur.pause();cur.removeAttribute("src");cur.load()}catch(e){}cur=null}try{speechSynthesis.cancel()}catch(e){}q=[];document.querySelectorAll(".ans.speaking").forEach(b=>b.classList.remove("speaking"));const d=done;done=null;if(d)setTimeout(d,0)}
+  function next(my){if(my!==gen)return;clearTimeout(guard);document.querySelectorAll(".ans.speaking").forEach(b=>b.classList.remove("speaking"));
+    const it=q.shift();if(!it){cur=null;const d=done;done=null;if(d)d();return}
+    if(it.k!=null)ansBtns()[it.k]?.classList.add("speaking");
+    let fired=false;const fin=()=>{if(my!==gen||fired)return;fired=true;cur=null;clearTimeout(guard);setTimeout(()=>next(my),it.pause||220)};
+    const key=djb2(it.t);
+    if(AUD.has(key)){const a=new Audio("audio/"+key+".mp3");cur=a;a.onended=fin;a.onerror=()=>tts();
+      guard=setTimeout(fin,30000);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>fin());return}
+    tts();
+    function tts(){if(my!==gen)return;if(!("speechSynthesis" in window)||!(VOICE&&/natural|neural|online/i.test(VOICE.name))){setTimeout(fin,Math.min(2500,it.t.length*45));return}
+      try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.t.replace(/…/g,"...").replace(/ – /g,", "));u.lang="de-DE";if(VOICE)u.voice=VOICE;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);clearTimeout(guard);guard=setTimeout(fin,it.t.length*110+3000)}catch(e){fin()}}
+  }
+  function add(items,cb){if(!voice){if(cb)cb();return}const was=q.length||cur;q.push(...items);if(cb){const d=done;done=d?()=>{d();cb()}:cb}if(!was){const my=gen;setTimeout(()=>next(my),40)}}
+  return {stop,add};})();
+function readQA(q,cb){
+  const items=[{t:q.t,pause:500}];q.a.forEach((a,k)=>{if(a)items.push({t:a,k,pause:350})});
+  VQ.add(items,cb);
+}
 function say(text,mood){
   const p=$("say"),m=$("mod");clearInterval(typeT);clearTimeout(talkT);p.textContent="";let i=0;
   const spoken=voice&&"speechSynthesis" in window;
@@ -729,7 +753,7 @@ function say(text,mood){
   const step=spoken?1:2,ms=spoken?52:24;
   if(reduce){p.textContent=text}else typeT=setInterval(()=>{p.textContent=text.slice(0,i+=step);if(i>=text.length)clearInterval(typeT)},ms);
   let dur=text.length*(spoken?62:12)+400;
-  if(spoken){try{speak(text,mood,()=>m.classList.remove("talk"))}catch(e){}}
+  if(spoken){try{VQ.stop();VQ.add(SENTS(text).map(t=>({t,pause:120})),()=>m.classList.remove("talk"))}catch(e){}}
   talkT=setTimeout(()=>m.classList.remove("talk"),dur);
   m.classList.remove("cheer","sad","think");
   if(mood){void m.getBBox();m.classList.add(mood);later(()=>m.classList.remove(mood),mood==="cheer"?1900:mood==="think"?2600:3500)}
@@ -800,7 +824,10 @@ function startQuestion(){
   SFX.fly();[0,1,2,3].forEach(k=>later(()=>tone(440+k*110,.12,{type:"triangle",vol:.07}),550+k*200));
   st.saidRest=false;st.saidTen=false;say(MOD.intro(q));
   side();controls();
-  later(()=>{st.phase="ask";ansBtns().forEach(b=>{b.disabled=false;b.classList.remove("flyL","flyR")});droneOn(false);controls();side();if(multi())startTimer();else MOD.idle()},1700);
+  let readDone=!voice,started=false;
+  const ready=()=>{if(started||st.qs[st.i]!==q||st.phase!=="ask")return;started=true;if(multi())startTimer();else MOD.idle()};
+  if(voice)readQA(q,()=>{readDone=true;ready()});
+  later(()=>{st.phase="ask";ansBtns().forEach(b=>{b.disabled=false;b.classList.remove("flyL","flyR")});droneOn(false);controls();side();if(readDone)ready()},1700);
 }
 
 function choose(k){
@@ -880,6 +907,8 @@ function revealMulti(){
   say(MOD.revealMultiLine(n,st.teams.length,p),n?"cheer":"sad");
   side();controls();
 }
+// Klasse per Handy: Zwischenstand nur alle 5 Fragen, sonst direkt weiter
+const boardDue=()=>!st.phone||(st.i+1)%5===0;
 function scoreboard(){
   const s=[...st.teams].sort((a,b)=>b.score-a.score),max=Math.max(1,...s.map(t=>t.score));
   openOv(`<h2>Zwischenstand nach Frage ${st.i+1}</h2><div class="sb">${(st.phone?s.slice(0,10):s).map((t,i)=>`<div class="sbr"><span class="n">${i+1}</span><span class="nm">${esc(t.name)}</span><span class="br"><i data-w="${Math.max(3,t.score/max*100)}"></i></span><span class="p">${t.score}</span></div>`).join("")}</div><div class="btnrow"><button class="cta" type="button" data-act="nextq">Nächste Frage</button></div>`);
@@ -889,7 +918,7 @@ function scoreboard(){
 
 function next(){
   if(st.phase!=="next")return;
-  if(multi()){if(st.i+1>=st.N){endMulti();return}scoreboard();return}
+  if(multi()){if(st.i+1>=st.N){endMulti();return}if(boardDue())scoreboard();else{st.i++;startQuestion()}return}
   if(st.over){endSingle("lost");return}
   st.i++;startQuestion();
 }
@@ -950,7 +979,7 @@ function controls(){
     h+=`<span class="sp"></span>`;
     if(st.phone)h+=`<button class="ghost" type="button" data-act="phqr">QR</button>`;
     if(ph==="ask")h+=`<button class="cta" type="button" data-act="lockm">Auflösen</button>`;
-    if(ph==="next")h+=`<button class="cta" type="button" data-act="next">${st.i+1>=st.N?"Zur Siegerehrung":"Zwischenstand"} →</button>`;
+    if(ph==="next")h+=`<button class="cta" type="button" data-act="next">${st.i+1>=st.N?"Zur Siegerehrung":boardDue()?"Zwischenstand":"Nächste Frage"} →</button>`;
   }
   c.innerHTML=h;
 }
@@ -996,7 +1025,7 @@ $("b-copy").addEventListener("click",async()=>{const b=$("b-copy");try{await nav
 $("h-sound").addEventListener("click",e=>{sound=!sound;e.currentTarget.setAttribute("aria-pressed",sound);e.currentTarget.textContent=sound?"Ton an":"Ton aus";if(!sound)droneOff();else ac()});
 const hv=$("h-voice");
 if(!("speechSynthesis" in window))hv.hidden=true;
-hv.addEventListener("click",()=>{voice=!voice;hv.setAttribute("aria-pressed",voice);hv.textContent=voice?"Stimme an":"Stimme aus";if(voice){pickVoice();say("Hallo! Ab jetzt hören Sie mich auch.")}else try{speechSynthesis.cancel()}catch(e){}});
+hv.addEventListener("click",()=>{VQ.stop();voice=!voice;hv.setAttribute("aria-pressed",voice);hv.textContent=voice?"Stimme an":"Stimme aus";if(voice){pickVoice();say("Hallo! Ab jetzt hören Sie mich auch.")}});
 $("h-full").addEventListener("click",async e=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(err){e.currentTarget.textContent="Vollbild nicht verfügbar"}});
 $("h-menu").addEventListener("click",()=>{if(!$("p-play").hidden&&st.phase!=="done")openOv(`<h2>Show beenden?</h2><p>Der aktuelle Spielstand geht verloren.</p><div class="btnrow"><button class="ghost" type="button" data-act="closeov">Weiterspielen</button><button class="cta" type="button" data-act="menu-yes">Zum Start</button></div>`);else toTitle()});
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov"&&!$("ovc").querySelector("[data-act=nextq]"))closeOv()});
